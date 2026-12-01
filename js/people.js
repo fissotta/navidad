@@ -47,7 +47,11 @@
       var th = hs === "buzz" ? 0.035 : 0.06;
       C.blobShape(g, [[-0.14, -0.15], [-0.142, -0.24], [-0.09, top - th * 0.6], [0.0, top - th], [0.1, top - th * 0.7], [0.142, -0.24], [0.14, -0.15], [0.12, -0.2], [0.05, -0.235], [-0.06, -0.24], [-0.12, -0.2]], c, { hi: 0.22, prints: 0 });
     } else if (hs === "swept") {
-      C.blobShape(g, [[-0.142, -0.15], [-0.15, -0.26], [-0.08, top - 0.08], [0.06, top - 0.07], [0.16, -0.27], [0.142, -0.15], [0.12, -0.21], [0.03, -0.245], [-0.08, -0.235], [-0.125, -0.2]], c, { hi: 0.25, prints: 0 });
+      // jopo: una sola forma de pelo, lados cortos y volumen peinado hacia arriba y adelante
+      C.blobShape(g, [[-0.143, -0.14], [-0.15, -0.235], [-0.13, -0.29], [-0.09, -0.335], [-0.03, -0.37], [0.04, -0.395], [0.1, -0.392], [0.145, -0.365], [0.158, -0.325], [0.14, -0.3], [0.142, -0.25], [0.143, -0.15], [0.12, -0.2], [0.07, -0.236], [0.0, -0.246], [-0.07, -0.24], [-0.12, -0.21]], c, { hi: 0.22, prints: 0 });
+      g.save(); g.strokeStyle = N.shade(c, 0.25); g.lineWidth = 0.006; g.lineCap = "round";
+      [[-0.1, -0.27, -0.03, -0.35, 0.08, -0.37], [-0.06, -0.26, 0.01, -0.33, 0.12, -0.345], [-0.12, -0.24, -0.07, -0.31, 0.02, -0.355]].forEach(function (q) { g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[2], q[3], q[4], q[5]); g.stroke(); });
+      g.restore();
     } else if (hs === "long" || hs === "longWavy" || hs === "wavyBob") {
       C.blobShape(g, [[-0.15, -0.02], [-0.16, -0.2], [-0.1, top - 0.03], [0.0, top - 0.045], [0.1, top - 0.03], [0.16, -0.2], [0.15, -0.02], [0.115, -0.08], [0.11, -0.2], [0.02, -0.255], [-0.02, -0.255], [-0.11, -0.2], [-0.115, -0.08]], c, { hi: 0.22, prints: 0 });
     } else if (hs === "longSide") {
@@ -322,8 +326,9 @@
         hairBack: C.part(-0.26, -0.4, 0.26, 0.18, U, function (g) { hairBack(g, d); }),
         head: C.part(-0.2, -0.36, 0.2, 0.04, U, function (g) { head(g, d); }),
         headTop: C.part(-0.22, -0.42, 0.22, 0.08, U, function (g) { beard(g, d); hairFront(g, d); glasses(g, d); extras(g, d); }),
-        torso: C.part(-0.2, -0.4, 0.2, 0.06, U, function (g) { torso(g, d, false); badge(g, d); }),
-        torsoCoat: C.part(-0.2, -0.4, 0.2, 0.2, U, function (g) { torso(g, d, true); badge(g, d); }),
+        torso: C.part(-0.2, -0.4, 0.2, 0.06, U, function (g) { torso(g, d, false); }),
+        badge: C.part(-0.1, -0.35, 0.1, -0.12, U, function (g) { badge(g, d); }),
+        torsoCoat: C.part(-0.2, -0.4, 0.2, 0.2, U, function (g) { torso(g, d, true); }),
         arm: C.part(-0.06, -0.05, 0.06, 0.33, U, function (g) { arm(g, sl, d.skin); }),
         armCoat: C.part(-0.06, -0.05, 0.06, 0.33, U, function (g) { arm(g, "#f2f0ec", d.skin); }),
         leg: C.part(-0.06, -0.05, 0.1, 0.42, U, function (g) { leg(g, d.pants, shoe); })
@@ -433,6 +438,7 @@
     g.save(); g.translate(headX, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
     C.draw(g, arm, -0.135 * H, -0.3 * H, this.armL, H);   // brazo de atras
     C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H);
+    C.draw(g, S.badge, 0, 0, 0, H, this.face < 0);   // se vuelve a voltear: el nombre siempre se lee bien
     if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H);
     // cabeza
     g.save(); g.translate(headX, headY); g.rotate(this.tilt); g.scale(1.1, 1.1);
