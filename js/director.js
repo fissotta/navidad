@@ -111,6 +111,14 @@
       ["¿Almorzamos?", N.pick(["¡Vamos!", "En 5 minutos", "Tengo que terminar el gel"])],
       ["¿Viste el correo de la profe?", "Sí… hay reunión"],
       ["¿Me ayudas con un análisis?", N.pick(["¡Claro!", "Después de las fiestas", "¿Es en R?"])]];
+    if (b.d.id === "hector" || a.d.id === "hector") {   // Hector siempre sabe donde esta todo
+      var h = b.d.id === "hector" ? b : a, o = h === b ? a : b;
+      talk = [["Héctor, ¿dónde están las puntas amarillas?", "Segundo cajón, a la izquierda. Siempre."], ["Héctor, ¿viste el parafilm?", "Detrás del pHmetro. Siempre ha estado ahí."],
+        ["Héctor, ¿cómo se llega a Chanchocó?", "Huella de la izquierda, no la de la derecha."], ["¿Dónde quedaba el Salto del Agrio?", "Pasado Caviahue, camino a Loncopué."],
+        ["¿Dónde dejaron el medio 9K?", "Refri de abajo, tercera repisa."], ["¿Cuánto hay de Caviahue a Copahue?", "Unos 20 km. Yo te llevo."],
+        ["Héctor, ¿dónde están las fumarolas buenas?", "Las Máquinas y Las Maquinitas."], ["¿Alguien sabe dónde están los guantes M?", "Sobre el refri, al fondo."]];
+      if (h === a) { var tmp = a; a = b; b = tmp; }
+    }
     var c = N.chance(0.45) ? [personal(a.d, XMAS_LINES, 1), N.pick(["Jajaja", "Típico", "¡Clásico!", "Sabía que ibas a decir eso", "Mmm… ya", "¡Igual que siempre!", "Cuéntame más"])] : N.pick(talk);
     await a.say(c[0]); await b.say(c[1]);
     if (N.chance(0.4)) { a.do("cheer", 1.5); b.do("cheer", 1.5); await N.wait(1.5); }
