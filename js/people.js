@@ -367,7 +367,11 @@
       if (hs === "longSide") C.blobShape(g, [[0.12, -0.24], [0.06, -0.3], [-0.02, -0.28], [0.04, -0.22]], c, { prints: 0 });
     }
     if (d.headphones) {
-      g.save(); g.strokeStyle = d.headphones; g.lineWidth = 0.028; g.beginPath(); g.arc(-0.01, -0.15, 0.17, Math.PI * 1.15, Math.PI * 1.75); g.stroke(); g.restore();
+      // de lado, el cintillo sube desde el auricular por sobre la cabeza (se ve como una franja angosta, no un arco)
+      g.save(); g.lineCap = "round";
+      g.strokeStyle = N.shade(d.headphones, -0.15); g.lineWidth = 0.034; g.beginPath(); g.moveTo(-0.02, -0.19); g.quadraticCurveTo(-0.034, -0.27, -0.025, -0.318); g.stroke();
+      g.strokeStyle = d.headphones; g.lineWidth = 0.022; g.beginPath(); g.moveTo(-0.02, -0.19); g.quadraticCurveTo(-0.034, -0.27, -0.025, -0.318); g.stroke();
+      g.restore();
       C.ellShape(g, -0.02, -0.14, 0.045, 0.06, d.headphones, { prints: 0, rim: 0.25 });
     }
     if (d.earrings) {
