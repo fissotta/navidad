@@ -390,7 +390,7 @@
     var b = N.pick(others);
     a.faceTo(b.x);
     b.faceTo(a.x);
-    a.say(N.pick(["¡Guerra de nieve!", "¡Toma esto!", "¡Atrápala!"]), 1.6);
+    a.say(N.pick(["¡Guerra de nieve ácida!", "¡Toma, pH 2!", "¡Atrápala, está ácida!"]), 1.6);
     (async function () {
       for (var r = 0; r < 4; r++) {
         var th = r % 2 ? b : a,
@@ -416,8 +416,8 @@
           third.say(
             N.pick([
               "¡Oigan! ¡Yo no estaba jugando!",
-              "¡¿Quién fue?!",
-              "¡Me llegó a mí!",
+              "¡¿Quién tiró ácido?!",
+              "¡Me llegó a mí! ¡Bicarbonato!",
             ]),
             2.2
           );
@@ -428,10 +428,11 @@
           if (N.chance(0.5))
             tg.say(
               N.pick([
-                "¡Ay, está helada!",
-                "¡Oye!",
+                "¡Ay, está ácida!",
+                "¡Mi delantal!",
                 "¡Me la vas a pagar!",
-                "¡Jajaja!",
+                "¡Pica pero da risa!",
+                "¡Neutralízame!",
               ]),
               1.6
             );
@@ -457,9 +458,11 @@
           this.x = N.lerp(x0, tx, k);
           if (k >= 1) {
             this.dead = true;
+            for (var j = 0; j < 6; j++) FX().add({ type: "smoke", x: tx + N.rnd(-25, 25), y: ty, vx: N.rnd(-20, 20), vy: N.rnd(-60, -25), s: N.rnd(10, 18), life: 1.1, a: 0.7, c: "rgba(200,240,120,0.35)" });
             for (var i = 0; i < 12; i++)
               FX().add({
-                type: "snow",
+                type: "bubble",
+                c: "#c8f060",
                 x: tx,
                 y: ty,
                 vx: N.rnd(-150, 150),
@@ -479,7 +482,7 @@
           var k = Math.min(1, (N.time - t0) / d),
             x = N.lerp(x0, tx, k),
             y = N.lerp(y0, ty, k) - Math.sin(Math.PI * k) * 260;
-          C.ellShape(g, x, y, 22, 22, "#f6f9fc", { prints: 0 });
+          C.ellShape(g, x, y, 22, 22, "#d8f27a", { prints: 0, hi: 0.6 });   // bola de nieve acida
         },
       });
     });

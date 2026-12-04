@@ -69,7 +69,7 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
 - El escritorio de las figuritas (D3) es solo de Issotta.
 - **Matraces**: tocar dos distintos seguidos los mezcla (espuma, humo de colores, bacteria nueva o confeti).
 - **Galleta escondida**: cada 3–5 min aparece una galleta en algún rincón; encontrarla suma al contador del día.
-- **Guerra de bolas de nieve** al tocar a alguien (a veces) o como evento; a veces le llega a otro.
+- **Guerra de bolas de nieve ácida** al tocar a alguien (a veces) o como evento; a veces le llega a otro.
 - **Fuegos artificiales** por la ventana la noche del 24 y del 31 (prueba: `?fuegos&noche=1`).
 - **Escritorio de Issotta**: sus adornos (figuras, minifigura, pulpo, reloj de arena, dragoncito, rocas). Al tocar, la cámara se
   acerca y cada uno hace algo; ya de cerca, tocar cada uno repite su acción.
