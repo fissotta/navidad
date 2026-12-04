@@ -302,7 +302,7 @@
     if (!ctx || ctx.state !== "running" || !M.on) return 0;
     var bpm = N.ri(122, 130), spb = 60 / bpm, t0 = ctx.currentTime + 0.12, beats = Math.max(16, Math.round(sec / spb / 4) * 4);
     var key = N.ri(-5, 5), minorProg = N.pick([[0, -4, 3, -2], [0, 3, -2, -4], [0, -2, -4, -5], [0, 5, 3, -2]]);
-    var out = ctx.createGain(); out.gain.value = Math.min(1, M.vol * 3.2); out.connect(comp);
+    var out = ctx.createGain(); out.gain.value = 3.2; out.connect(master);   // pasa por el volumen general: el boton de silencio tambien lo apaga
     var duck = ctx.createGain(); duck.connect(out);   // efecto "sidechain": baja con cada bombo
     function noise(len) { var b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
     var nb = noise(0.4);

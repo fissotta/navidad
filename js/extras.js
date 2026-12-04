@@ -524,7 +524,7 @@
     giftsR = [];
   function buildTree(day, k) {
     var w = 520,
-      h = TREE.h + 60,
+      h = TREE.h + 260,
       c = C.canvas(w * k, h * k),
       g = c.getContext("2d"),
       r = (function (s) {
@@ -595,7 +595,7 @@
       }
     if (day >= 20 || day === 0) {
       g.save();
-      g.translate(0, -1010);
+      g.translate(0, -1085);
       g.scale(1.4, 1.4);
       C.draw(g, N.PROPS.star, 0, 0, 0, 900);
       g.restore();
@@ -1777,8 +1777,13 @@
   }
   /* ---------- 6. foto grupal: todo el lab + Viejito Pascuero + gruñon, poses chistosas, al mural ---------- */
   var MURAL = [9360, 520, 220, 430], photos = [], photoView = null;
-  function loadPhotos() { var arr = store("fotos") || []; photos = arr.map(function (p) { var im = new Image(); im.src = p.src; return { im: im, src: p.src, f: p.f }; }); }
-  function savePhotos() { store("fotos", photos.map(function (p) { return { src: p.src, f: p.f }; })); }
+  function loadPhotos() { var arr = store("fotos2") || []; photos = arr.map(function (p) { var im = new Image(); im.src = p.src; return { im: im, src: p.src, f: p.f }; }); }
+  function savePhotos() {   // si la memoria de la pantalla no alcanza, se borran las fotos mas antiguas
+    while (photos.length) {
+      try { localStorage.setItem("navidad.fotos2", JSON.stringify(photos.map(function (p) { return { src: p.src, f: p.f }; }))); return; }
+      catch (e) { photos.pop(); }
+    }
+  }
   async function groupPhoto() {
     if (!cooled("foto", 40) || N.director.exclusive) return;
     N.director.exclusive = true;
@@ -1809,8 +1814,8 @@
     await N.wait(0.6);
     // toma la foto (sin el flash) y la guarda en el mural
     try {
-      var src = document.getElementById("c"), th = C.canvas(480, 270), tg = th.getContext("2d"); tg.drawImage(src, 0, 0, 480, 270);
-      var url = th.toDataURL("image/jpeg", 0.72), im = new Image(); im.src = url;
+      var src = document.getElementById("c"), th = C.canvas(1280, 720), tg = th.getContext("2d"); tg.imageSmoothingQuality = "high"; tg.drawImage(src, 0, 0, 1280, 720);
+      var url = th.toDataURL("image/jpeg", 0.82), im = new Image(); im.src = url;
       var d = new Date(), f = d.getDate() + "/" + (d.getMonth() + 1) + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
       photos.unshift({ im: im, src: url, f: f }); if (photos.length > 8) photos.length = 8; savePhotos();
     } catch (e) {}
