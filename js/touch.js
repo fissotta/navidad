@@ -388,6 +388,50 @@
         });
         if (incub > 0) { g.save(); g.globalAlpha = Math.min(1, incub) * 0.6; g.globalCompositeOperation = "lighter"; g.drawImage(C.glow("#ffb060"), 9330, 960, 210, 220); g.restore(); }
       } });
+    // parlante de bioinfo: al tocarlo, musica electronica unos segundos
+    var spk = L.spots.speaker, scx = spk[0] + spk[2] / 2, sbase = spk[1] + spk[3], sR = spk[2] / 2, spkSpr = null, playing = 0;
+    N.add({ scene: "lab", static: true, pk: "parlante", z: 6, bx0: spk[0] - 40, bx1: spk[0] + spk[2] + 40,
+      update: function (dt) { if (playing > 0) { playing -= dt; if (Math.random() < dt * 6) FX().note(N.near(scx) + N.rnd(-40, 40), sbase - sR * 2 - 10, N.pick(["#7cf", "#f7c", "#cf7"])); } },
+      draw: function (g) {
+        if (!spkSpr) {   // parlante redondo negro con malla (sin marca)
+          var kk = Math.min(1, N.CH / 2160) * 3, S2 = sR * 2 + 20; spkSpr = C.canvas(S2 * kk, (S2 + 14) * kk); var sg = spkSpr.getContext("2d"); sg.scale(kk, kk); sg.translate(S2 / 2, S2 / 2);
+          var gr = sg.createRadialGradient(-sR * 0.3, -sR * 0.3, 2, 0, 0, sR); gr.addColorStop(0, "#3a3c42"); gr.addColorStop(1, "#141518");
+          sg.fillStyle = "#0d0e10"; sg.beginPath(); sg.arc(0, 0, sR, 0, 7); sg.fill();
+          sg.fillStyle = gr; sg.beginPath(); sg.arc(0, 0, sR * 0.9, 0, 7); sg.fill();
+          sg.fillStyle = "rgba(255,255,255,0.06)"; for (var yy = -sR; yy < sR; yy += 4) for (var xx = -sR; xx < sR; xx += 4) if (xx * xx + yy * yy < sR * sR * 0.78) sg.fillRect(xx, yy, 1.4, 1.4);
+          sg.fillStyle = "#c9ccd2"; sg.fillRect(-sR * 0.32, -sR * 0.05, sR * 0.64, 3.5);
+          sg.strokeStyle = "rgba(255,255,255,0.18)"; sg.lineWidth = 2; sg.beginPath(); sg.arc(0, 0, sR - 1, Math.PI * 1.1, Math.PI * 1.6); sg.stroke();
+          sg.strokeStyle = "#2a2b30"; sg.lineWidth = 3; sg.beginPath(); sg.moveTo(-sR * 0.2, sR * 0.9); sg.lineTo(-sR * 0.35, sR + 10); sg.stroke();
+          spkSpr.S2 = S2;
+        }
+        var pulse = 1;
+        if (playing > 0 && N.music.edmBpm) { var ph = ((N.time - N.music.edmT0) * N.music.edmBpm / 60) % 1; pulse = 1 + 0.07 * Math.max(0, 1 - ph * 4); }
+        var S2 = spkSpr.S2, cy = sbase - sR - 4;
+        g.save(); g.translate(scx, cy); g.scale(pulse, pulse);
+        if (playing > 0) { g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.5 * (pulse - 1) / 0.07 + 0.15; g.drawImage(C.glow(N.pick(["#66ccff", "#ff66cc", "#ccff66"])), -sR * 2, -sR * 2, sR * 4, sR * 4); g.restore(); }
+        g.drawImage(spkSpr, -S2 / 2, -S2 / 2, S2, S2 + 14);
+        g.restore();
+      },
+      hit: function (wx, wy) { var x = N.wrapX(wx); return Math.abs(x - scx) < sR + 10 && wy > sbase - sR * 2 - 10 && wy < sbase + 10; },
+      onTap: function () {
+        if (playing > 0) return;
+        if (!N.music.on) { say(N.near(scx), sbase - sR * 2, "El sonido está apagado (botón de abajo a la derecha)", 3); return; }
+        var self = this;
+        if (!N.music.running()) {   // el mismo toque activa el sonido y luego parte la musica
+          N.music.unlock();
+          if (!this.retry) { this.retry = true; setTimeout(function () { self.onTap(); self.retry = false; }, 250); }
+          else say(N.near(scx), sbase - sR * 2, "No pude activar el sonido en esta pantalla", 3);
+          return;
+        }
+        var dur = N.music.edm(N.rnd(8, 12));
+        if (!dur) return;
+        playing = dur; N.music.stopPiece();
+        var prevMode = FX().lights.mode; FX().lights.mode = "chase";
+        say(N.near(scx), sbase - sR * 2, N.pick(["¡Drop en 3, 2, 1…!", "¡Modo after en el lab!", "¡Sube el volumen, Camila!", "Techno acidófilo pH 2"]), 2.4);
+        N.actors.forEach(function (a) { if (a.d && !a.dead && !a.path && N.chance(0.8)) a.do("dance", dur); });
+        setTimeout(function () { FX().lights.mode = prevMode; }, dur * 1000);
+      } });
+
     // parpadeo de las luces del techo (sobre toda la pantalla)
     N.add({ scene: "lab", layer: "screen", update: function (dt) { flicker = Math.max(0, flicker - dt); },
       draw: function (g) {

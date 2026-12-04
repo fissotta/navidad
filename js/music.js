@@ -285,6 +285,38 @@
     }
     if (P.i >= ev.length && now > P.t0 + P.p.dur) { playing = null; gapUntil = now + N.rnd(6, 18); }
   };
+  /* ---------- musica electronica inventada en el momento (el parlante de bioinfo) ---------- */
+  M.edmOn = false;
+  M.edm = function (sec) {
+    if (!ctx || ctx.state !== "running" || !M.on) return 0;
+    var bpm = N.ri(122, 130), spb = 60 / bpm, t0 = ctx.currentTime + 0.12, beats = Math.max(16, Math.round(sec / spb / 4) * 4);
+    var key = N.ri(-5, 5), minorProg = N.pick([[0, -4, 3, -2], [0, 3, -2, -4], [0, -2, -4, -5], [0, 5, 3, -2]]);
+    var out = ctx.createGain(); out.gain.value = Math.min(1, M.vol * 3.2); out.connect(comp);
+    var duck = ctx.createGain(); duck.connect(out);   // efecto "sidechain": baja con cada bombo
+    function noise(len) { var b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+    var nb = noise(0.4);
+    function kick(t) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4);
+      duck.gain.setValueAtTime(0.25, t); duck.gain.linearRampToValueAtTime(1, t + spb * 0.8); }
+    function hit(t, f, type, len, v) { var s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nb; fl.type = type; fl.frequency.value = f; s.connect(fl); fl.connect(g); g.connect(out); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + len); s.start(t); s.stop(t + len + 0.02); }
+    function synth(t, m, d, type, v, cut, dest) { var o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = type; o.frequency.value = mtof(m); fl.type = "lowpass"; fl.Q.value = 6;
+      fl.frequency.setValueAtTime(cut * 3, t); fl.frequency.exponentialRampToValueAtTime(cut, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(fl); fl.connect(g); g.connect(dest || duck); o.start(t); o.stop(t + d + 0.05); }
+    var arpPat = N.shuffle([0, 1, 2, 3, 2, 1, 0, 2]), leadType = N.pick(["sawtooth", "square"]);
+    for (var b = 0; b < beats; b++) {
+      var t = t0 + b * spb, bar = Math.floor(b / 4), root = 45 + key + minorProg[bar % 4], chord = [0, 3, 7, 12].map(function (i) { return root + 12 + i; });
+      var intro = b < 4, drop = b >= 8;
+      kick(t);
+      if (b % 2 === 1) hit(t, 1500, "bandpass", 0.18, 0.5);   // palmas
+      hit(t + spb / 2, 8000, "highpass", 0.06, 0.25);         // hi-hat
+      if (drop) hit(t + spb / 4, 9000, "highpass", 0.03, 0.12);
+      if (!intro) synth(t + spb / 2, root - 12, spb * 0.45, "sawtooth", 0.35, 300);   // bajo en contratiempo
+      for (var s16 = 0; s16 < 4; s16++) if (drop || s16 % 2 === 0) synth(t + s16 * spb / 4, chord[arpPat[(b * 4 + s16) % 8] % 4] + 12, spb * 0.22, leadType, 0.11, 900 + 1600 * ((b % 8) / 8));
+    }
+    M.edmOn = true; var total = beats * spb;
+    setTimeout(function () { M.edmOn = false; }, total * 1000 + 300);
+    M.edmBpm = bpm; M.edmT0 = N.time + 0.12;
+    return total;
+  };
+
   M.info = function () { return !ctx ? "sin audio" : ctx.state + (M.piece ? " · " + M.piece.title : ""); };
   M.sfx = function (kind) {   // efectos minimos (muy bajos)
     if (!ctx || ctx.state !== "running" || !M.on) return;
