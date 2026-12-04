@@ -131,10 +131,6 @@
     [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(s * 0.078 + 0.01, -0.105, 0.03, 0.02, 0, 0, Math.PI * 2); g.fill(); });
     g.restore();
     // (la nariz es una pieza aparte para poder girar la cara)
-    // cejas
-    g.save(); g.strokeStyle = N.shade(d.hair, 0.05); g.lineWidth = 0.014;
-    [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(s * 0.072 + 0.01, -0.207); g.quadraticCurveTo(s * 0.05 + 0.01, -0.222, s * 0.026 + 0.01, -0.21); g.stroke(); });
-    g.restore();
   }
 
   /* ---------- cuerpo ---------- */
@@ -338,6 +334,12 @@
       d.spr = {
         hairBack: C.part(-0.26, -0.4, 0.26, 0.18, U, function (g) { hairBack(g, d); }),
         head: C.part(-0.2, -0.36, 0.2, 0.04, U, function (g) { head(g, d); }),
+        brows: C.part(-0.12, -0.25, 0.14, -0.18, U, function (g) {
+          // cejas
+    g.save(); g.strokeStyle = N.shade(d.hair, 0.05); g.lineWidth = 0.014;
+    [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(s * 0.072 + 0.01, -0.207); g.quadraticCurveTo(s * 0.05 + 0.01, -0.222, s * 0.026 + 0.01, -0.21); g.stroke(); });
+    g.restore();
+        }),
         nose: C.part(-0.04, -0.17, 0.06, -0.08, U, function (g) { C.ellShape(g, 0.016, -0.125, 0.024, 0.028, N.shade(d.skin, -0.04), { prints: 0, rim: 0.3, hi: 0.5 }); }),
         beard: d.beard ? C.part(-0.2, -0.24, 0.2, 0.08, U, function (g) { beard(g, d); }) : null,
         headTop: C.part(-0.24, -0.45, 0.24, 0.08, U, function (g) { hairFront(g, d); extras(g, d); }),
@@ -457,20 +459,23 @@
     g.save(); g.translate(0, hipY); g.rotate(lean);
     var arm = this.coat ? S.armCoat : S.arm;
     var headX = 0, headY = -0.33 * H;
-    g.save(); g.translate(headX - dsh * 0.4, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
+    g.save(); g.translate(headX - dsh * 0.55, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
     C.draw(g, arm, -ax * H - 0.01 * H * t, -0.3 * H, this.armL, H);   // brazo de atras
     g.save(); g.scale(bodyS, 1); C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H); if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H); g.restore();
     g.save(); g.translate(dsh * 0.4, 0); g.scale(bodyS, 1); C.draw(g, S.badge, 0, 0, 0, H, this.face < 0); g.restore();   // el nombre siempre al derecho
     // cabeza (al caminar se gira de tres cuartos hacia donde va)
     g.save(); g.translate(headX, headY); g.rotate(this.tilt); g.scale(1.1, 1.1);
-    g.save(); g.scale(1 - 0.1 * t, 1); C.draw(g, S.head, 0, 0, 0, H); g.restore();
+    // toda la cara gira junta: misma escala para cabeza, barba y pelo; los rasgos se corren hacia adelante
+    g.scale(1 - 0.1 * t, 1);
+    C.draw(g, S.head, 0, 0, 0, H);
+    if (S.beard) C.draw(g, S.beard, dsh * 0.25, 0, 0, H);
     this.drawFace(g, H, dsh, t);
-    C.draw(g, S.nose, dsh * 1.3, 0, 0, H);
-    if (S.beard) C.draw(g, S.beard, dsh * 0.7, 0, 0, H);
-    g.save(); g.translate(dsh * 0.2, 0); this.drawMouth(g, H); g.restore();
-    C.draw(g, S.headTop, -dsh * 0.25, 0, 0, H);
-    if (S.glasses) { g.save(); g.translate(dsh, 0); g.scale(1 - 0.25 * t, 1); C.draw(g, S.glasses, 0, 0, 0, H); g.restore(); }
-    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], -dsh * 0.15, 0, 0, H);
+    g.save(); g.translate(dsh, 0); g.scale(1 - 0.25 * t, 1); C.draw(g, S.brows, 0, 0, 0, H); g.restore();
+    C.draw(g, S.nose, dsh * 1.1, 0, 0, H);
+    g.save(); g.translate(dsh * 0.55, 0); this.drawMouth(g, H); g.restore();
+    C.draw(g, S.headTop, dsh * 0.22, 0, 0, H);
+    if (S.glasses) { g.save(); g.translate(dsh * 0.95, 0); g.scale(1 - 0.22 * t, 1); C.draw(g, S.glasses, 0, 0, 0, H); g.restore(); }
+    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], dsh * 0.1, 0, 0, H);
     g.restore();
     // brazo de adelante + objeto en la mano
     var ra = -this.armR;

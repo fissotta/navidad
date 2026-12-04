@@ -1,7 +1,7 @@
 /* Arranque: lienzo, bucle de dibujo (30 cps en la TV), toques y boton de sonido. */
 (function () {
   "use strict";
-  N.VER = "13";
+  N.VER = "14";
   var cv = document.getElementById("c"), g = cv.getContext("2d", { alpha: false });
   var cam = N.cam;
 
@@ -131,6 +131,15 @@
   // el audio se autoriza con cualquier toque (la TV lo exige)
   function unlock() { if (N.music.on) N.music.unlock(); updBtn(); }
   ["touchend", "click", "keydown", "pointerup"].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+
+  /* puntero: en un PC con mouse se ve un puntito blanco (en la TV tactil no hay cursor) */
+  try {
+    if (!N.LOW && window.matchMedia && matchMedia("(any-pointer: fine)").matches) {
+      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><circle cx='10' cy='10' r='5' fill='white' stroke='rgba(0,0,0,0.55)' stroke-width='2'/></svg>";
+      var cur = "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\") 10 10, crosshair";
+      document.body.style.cursor = cur; cv.style.cursor = cur;
+    }
+  } catch (e) {}
 
   /* ---------- boton de sonido ---------- */
   var btn = document.getElementById("snd");
