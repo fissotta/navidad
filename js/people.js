@@ -407,7 +407,7 @@
     var a = this.act, L = 0, R = 0, bob = 0, lean = 0, tilt = 0, legA = 0, jump = 0;
     if (this.walking) {
       var s = Math.sin(this.phase);
-      legA = s * 0.38; L = -s * 0.28; R = s * 0.28; bob = -Math.abs(Math.cos(this.phase)) * 0.012; tilt = s * 0.03;
+      legA = s * 0.38; L = -s * 0.36; R = s * 0.36; bob = -Math.abs(Math.cos(this.phase)) * 0.012; tilt = s * 0.03;
       if (this.prop && this.propBoth) { L = -0.55; R = -0.55; }
       else if (this.prop) R = -0.45 + s * 0.05;
     } else {
@@ -449,7 +449,7 @@
     g.translate(this.x, Y - this.jump * H);
     if (this.face < 0) g.scale(-1, 1);
     var hipY = (-0.40 + this.bob) * H;
-    var lean = this.lean, lx = 0.055 * (1 - 0.7 * t), ax = 0.135 * (1 - 0.82 * t), bodyS = 1 - 0.3 * t;
+    var lean = this.lean, lx = 0.055 * (1 - 0.45 * t), ax = 0.135 * (1 - 0.4 * t), bodyS = 1 - 0.18 * t;
     // piernas (de perfil al caminar)
     if (!this.sit) {
       C.draw(g, S.leg, -lx * H, hipY, this.legA, H);
@@ -459,8 +459,8 @@
     g.save(); g.translate(0, hipY); g.rotate(lean);
     var arm = this.coat ? S.armCoat : S.arm;
     var headX = 0, headY = -0.33 * H;
-    g.save(); g.translate(headX - dsh * 0.55, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
-    C.draw(g, arm, -ax * H - 0.01 * H * t, -0.3 * H, this.armL, H);   // brazo de atras
+    g.save(); g.translate(headX - dsh * 0.9, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
+    C.draw(g, arm, -ax * H, -0.3 * H, this.armL, H);   // brazo de atras
     g.save(); g.scale(bodyS, 1); C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H); if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H); g.restore();
     g.save(); g.translate(dsh * 0.4, 0); g.scale(bodyS, 1); C.draw(g, S.badge, 0, 0, 0, H, this.face < 0); g.restore();   // el nombre siempre al derecho
     // cabeza (al caminar se gira de tres cuartos hacia donde va)
@@ -473,15 +473,15 @@
     g.save(); g.translate(dsh, 0); g.scale(1 - 0.25 * t, 1); C.draw(g, S.brows, 0, 0, 0, H); g.restore();
     C.draw(g, S.nose, dsh * 1.1, 0, 0, H);
     g.save(); g.translate(dsh * 0.55, 0); this.drawMouth(g, H); g.restore();
-    C.draw(g, S.headTop, dsh * 0.22, 0, 0, H);
+    g.save(); g.translate(dsh * 0.5, 0); g.scale(1 - 0.12 * t, 1); C.draw(g, S.headTop, 0, 0, 0, H); g.restore();
     if (S.glasses) { g.save(); g.translate(dsh * 0.95, 0); g.scale(1 - 0.22 * t, 1); C.draw(g, S.glasses, 0, 0, 0, H); g.restore(); }
     if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], dsh * 0.1, 0, 0, H);
     g.restore();
     // brazo de adelante + objeto en la mano
     var ra = -this.armR;
-    C.draw(g, arm, ax * H + 0.01 * H * t, -0.3 * H, ra, H);
+    C.draw(g, arm, ax * H, -0.3 * H, ra, H);
     if (this.prop && PROPS[this.prop]) {
-      var hx = ax * H + 0.01 * H * t - Math.sin(ra) * 0.28 * H, hy = -0.3 * H + Math.cos(ra) * 0.28 * H;
+      var hx = ax * H - Math.sin(ra) * 0.28 * H, hy = -0.3 * H + Math.cos(ra) * 0.28 * H;
       if (this.propBoth) { hx = dsh * 0.5; hy = -0.13 * H; }
       C.draw(g, PROPS[this.prop], hx, hy, this.propRot || 0, H);
     }

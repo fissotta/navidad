@@ -467,7 +467,8 @@
     var ev0 = N.Q.get("ev"); if (ev0) N.wait(0.5).then(function () { D.run(ev0); });
     if (N.Q.has("cruce")) {   // prueba: dos personas que se cruzan
       D.paused = true; var cx0 = cam.x + 300, cx1 = cam.x + 3500;
-      var A = N.spawnPerson(N.PEOPLE[4], cx0, 1650, {}), B = N.spawnPerson(N.PEOPLE[1], cx1, 1655, {});
+      var ids = (N.Q.get("cruce") || "alejandro,abraham").split(",");
+      var A = N.spawnPerson(N.personById(ids[0]) || N.PEOPLE[4], cx0, 1650, {}), B = N.spawnPerson(N.personById(ids[1]) || N.PEOPLE[1], cx1, 1655, {});
       A.walkTo(cx1, 1650); B.walkTo(cx0, 1655);
       return;
     }
