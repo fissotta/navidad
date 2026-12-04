@@ -250,7 +250,7 @@
       g.save(); g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 0.006; g.beginPath(); C.poly([[-0.025, -0.15], [0.025, -0.15], [0.025, -0.08], [0.07, 0.03], [-0.07, 0.03], [-0.025, -0.08]])(g); g.stroke();
       g.beginPath(); g.moveTo(-0.04, 0.0); g.lineTo(-0.015, -0.07); g.stroke(); g.restore();
     });
-    P("mug", [-0.07, -0.08, 0.07, 0.05], function (g) {
+    P("mug", [-0.07, -0.09, 0.1, 0.05], function (g) {
       g.save(); g.strokeStyle = "#c33d3d"; g.lineWidth = 0.014; g.beginPath(); g.arc(0.045, -0.015, 0.025, -1.4, 1.4); g.stroke(); g.restore();
       C.rrShape(g, -0.045, -0.06, 0.09, 0.09, 0.015, N.pick(["#c33d3d", "#f2efe8", "#2f6aa8", "#3a8a4a"]), { prints: 0 });
     });
