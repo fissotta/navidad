@@ -387,7 +387,7 @@
       else { this.x += dx / dist * sp; this.y += dy / dist * sp; this.walking = true; this.face = dx >= 0 ? 1 : -1; this.phase += dt * 6.2 * (p.speed || 1); }
       if (!this.sit) { this.hw = N.depthH(this.y); }
     }
-    this.z = this.y;
+    this.z = this.desk ? N.LAB.deskZ - 10 : this.y;
     // parpadeo
     this.blinkT -= dt; if (this.blinkT < 0) { this.blink = 0.13; this.blinkT = N.rnd(2, 6); }
     if (this.blink > 0) this.blink -= dt;

@@ -398,7 +398,7 @@
           g.drawImage(o.c, -o.w / 2, -o.h, o.w, o.h);
           g.restore();
         },
-        hit: function (wx, wy) { var x = N.wrapX(wx) - this.roll, o = this.o; return x > o.x + o.w * 0.15 && x < o.x + o.w * 0.85 && wy > o.y && wy < o.y + o.h; }
+        hit: o.kind ? function (wx, wy) { var x = N.wrapX(wx) - this.roll, o = this.o; return x > o.x + o.w * 0.15 && x < o.x + o.w * 0.85 && wy > o.y && wy < o.y + o.h; } : null
       };
       if (o.kind) N.FG.push(a);
       N.add(a);

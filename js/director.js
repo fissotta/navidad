@@ -463,7 +463,7 @@
   D.start = function () {
     var x0 = parseFloat(N.Q.get("x")); cam.x = isNaN(x0) ? N.rnd(0, L.w) : x0;
     nextC = N.time + 2; nextS = N.time + N.rnd(50, 90); nextR = N.time + N.rnd(140, 240); nextDesk = N.time + 1;
-    FX.tvNext("fire");
+    FX.tvNext("mundo");
     var ev0 = N.Q.get("ev"); if (ev0) N.wait(0.5).then(function () { D.run(ev0); });
     if (N.Q.has("galeria")) {   // prueba visual: todos los personajes juntos
       D.paused = true; N.ROT = 0;
@@ -510,7 +510,7 @@
     if (N.touch.tap(wx, wy)) return;
     var xb = N.wrapX(wx), S = L.spots;
     if (inR(S.shelf, xb, wy)) { if (!N.plush.busy && cooled("shelf", 25)) D.run("peluchesSaludan"); return; }
-    if (inR(S.tv, xb, wy)) { FX.tvNext(); N.music.sfx("pop"); return; }
+    if (inR(S.tv, xb, wy)) { FX.tvTap(); N.music.sfx("pop"); return; }
     if (inR(S.copahue, xb, wy)) { if (cooled("copahue", 8)) copahuePop(); return; }
     if (inR(S.poster, xb, wy)) { FX.sparkles(wx, wy, 10, 80); say(wx, wy, N.pick(posterMsgs), 4); return; }
     if (inR(S.board, xb, wy)) { say(wx, wy, N.pick(["5 géneros en la clase Acidithiobacillia", "Moya-Beltrán et al. 2021", "Este árbol lo dibujó bioinfo"]), 3.5); return; }

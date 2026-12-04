@@ -47,7 +47,7 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
 - **Sillas**: giran y ruedan (a veces se cae una bacteria). **Planta**: se sacude y tintinean las esferas.
 - **Equipos**: pHmetro, pipetas, gradilla, puntas, centrífuga y vórtex (giran), termociclador, incubadora (brilla),
   borrador de tesis. **Repisas**: nombres de reactivos. **Percha**: delantales con historia (y una bacteria en un
-  bolsillo). **Cubículos**, **reloj** (gira loco y dice la hora), **TV** (canal), **pósters**, **pizarra**, **monitor**.
+  bolsillo). **Cubículos**, **reloj** (gira loco y dice la hora), **TV** (Navidad en el mundo: otro dato curioso; si estaba en otro canal, cambia a ese), **pósters**, **pizarra**, **monitor**.
 - **Personas** saludan y dicen algo, **bacterias** y **personajes** saltan y hablan, **peluches** se presentan.
 - El **suelo** no hace nada. 7 toques rápidos → un easter egg al azar.
 

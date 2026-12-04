@@ -13,7 +13,7 @@
       { x: 1700, y: 1590 }, { x: 2350, y: 1590 }, { x: 3150, y: 1590 }, { x: 4400, y: 1595 },
       { x: 5400, y: 1600 }, { x: 9200, y: 1590 }, { x: 650, y: 1610 }
     ],
-    deskTop: 1225, deskZ: 1630,
+    deskTop: 1225, deskZ: 1520,   // los que caminan (y >= 1560) pasan por delante; los sentados quedan detras
     deskTables: [
       { x0: 6320, x1: 7120, monitors: [{ x: 6385, k: "side", dir: 1 }, { x: 6725, k: "back" }, { x: 7070, k: "front" }] },
       { x0: 7240, x1: 7680, monitors: [{ x: 7290, k: "back" }, { x: 7635, k: "side", dir: -1 }] }

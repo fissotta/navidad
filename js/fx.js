@@ -171,8 +171,46 @@
 
   /* ---------- TV de la pared ---------- */
   var tvR = L.spots.tv, TV = FX.tv = { ch: "off", t0: 0 };
-  var CHANNELS = ["fire", "globe", "tree", "aurora", "msg"];
-  FX.tvNext = function (ch) { TV.ch = ch || N.pick(CHANNELS.filter(function (c) { return c !== TV.ch; })); TV.t0 = N.time; TV.seed = Math.random(); };
+  var CHANNELS = ["fire", "globe", "tree", "aurora", "msg", "mundo"];
+  /* curiosidades de la Navidad en el mundo (canal "mundo": pasan solas cada ~12 s o al tocar la TV) */
+  var FACTS = [
+    ["Japón", "Mucha gente cena pollo frito en Navidad: una tradición desde los años 70."],
+    ["Islandia", "13 duendes traviesos, los «Yule Lads», visitan a los niños las 13 noches antes de Navidad."],
+    ["Islandia", "Jólabókaflóð: en Nochebuena se regalan libros y se leen esa misma noche."],
+    ["Noruega", "En Nochebuena se esconden las escobas para que las brujas no se las roben."],
+    ["Ucrania", "Decoran el árbol con telarañas: una leyenda cuenta que una araña lo adornó para una familia pobre."],
+    ["Cataluña", "El Caga Tió: un tronco con cara al que los niños le pegan con palos para que «suelte» regalos."],
+    ["Italia", "La Befana, una bruja buena, trae dulces a los niños el 6 de enero."],
+    ["México", "Las Posadas: nueve noches de procesiones y piñatas, del 16 al 24 de diciembre."],
+    ["Filipinas", "La Navidad empieza en septiembre: es una de las celebraciones más largas del mundo."],
+    ["Australia", "Navidad en pleno verano: asado en la playa y Papá Noel en traje de baño."],
+    ["Chile", "Viejito Pascuero, pan de pascua y cola de mono… ¡con 30 grados!"],
+    ["Venezuela", "En Caracas hay quienes van a la misa de aguinaldo en patines."],
+    ["Alemania", "Los mercados navideños existen desde la Edad Media."],
+    ["Polonia", "Se deja un puesto vacío en la mesa por si llega un visitante inesperado."],
+    ["Guatemala", "La Quema del Diablo, el 7 de diciembre, para sacar de la casa todo lo malo."],
+    ["Finlandia", "Una tradición de Nochebuena es ir al sauna."],
+    ["Etiopía", "La Navidad, «Ganna», se celebra el 7 de enero."],
+    ["Rusia", "Ded Moroz (el Abuelo Frío) y su nieta Snegúrochka traen los regalos en Año Nuevo."],
+    ["Argentina", "A medianoche: fuegos artificiales y brindis con sidra."],
+    ["Perú", "La chocolatada: chocolate caliente y panetón, aunque haga calor."],
+    ["Reino Unido", "Los «crackers»: tubos de papel que estallan y traen una corona de papel y un chiste."],
+    ["Austria", "El Krampus, mitad cabra, acompaña a San Nicolás a asustar a los niños que se portaron mal."],
+    ["Países Bajos", "Sinterklaas llega en barco a mediados de noviembre."],
+    ["Suecia", "La Fiesta de Santa Lucía (13 de diciembre): coronas de velas y bollos de azafrán."],
+    ["Ciencia", "Los renos pueden ver la luz ultravioleta: les ayuda a encontrar líquenes en la nieve."],
+    ["Ciencia", "Cada copo de nieve tiene 6 brazos, porque así se ordenan las moléculas de agua al congelarse."],
+    ["Ciencia", "Algunos microbios sobreviven en hielos de la Antártica… y otros, como los nuestros, a pH 2."]
+  ];
+  var factBag = new N.Bag(FACTS.map(function (f, i) { return i; }), 8);
+  FX.tvNext = function (ch) {
+    TV.ch = ch || (N.chance(0.45) && TV.ch !== "mundo" ? "mundo" : N.pick(CHANNELS.filter(function (c) { return c !== TV.ch; })));
+    TV.t0 = N.time; TV.seed = Math.random();
+    if (TV.ch === "mundo") { TV.fact = factBag.next(); TV.ft0 = N.time; }
+  };
+  FX.tvTap = function () {
+    if (TV.ch === "mundo") { TV.fact = factBag.next(); TV.ft0 = N.time; } else FX.tvNext("mundo");
+  };
   FX.tvOff = function () { TV.ch = "off"; };
   var GENERA = ["Acidithiobacillus", "Fervidacidithiobacillus", "Igneacidithiobacillus", "Ambacidithiobacillus", "Thermithiobacillus"];
   FX.initTV = function () {
@@ -224,6 +262,22 @@
           g.beginPath(); for (var xx = 0; xx <= w; xx += 12) { var yv = y + h * (0.35 + 0.08 * i) + Math.sin(xx * 0.02 + N.time * 0.4 + i) * 18; if (!xx) g.moveTo(x + xx, yv); else g.lineTo(x + xx, yv); } g.stroke();
         }
         g.globalCompositeOperation = "source-over"; g.fillStyle = "#e8eef5"; g.fillRect(x, y + h * 0.85, w, h * 0.15);
+      } else if (TV.ch === "mundo") {
+        if (N.time - TV.ft0 > 12) { TV.fact = factBag.next(); TV.ft0 = N.time; }
+        var F = FACTS[TV.fact], fk = N.time - TV.ft0, fa = Math.min(1, fk / 0.6, (12 - fk) / 0.6);
+        var bg = g.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, "#1d3b2a"); bg.addColorStop(1, "#122418");
+        g.fillStyle = bg; g.fillRect(x, y, w, h);
+        g.fillStyle = "#c8262e"; g.fillRect(x, y, w, 34);
+        g.fillStyle = "#fff8e0"; g.font = "bold 20px 'Trebuchet MS', sans-serif"; g.textAlign = "left"; g.fillText("Navidad en el mundo", x + 14, y + 24);
+        g.globalAlpha = a * fa;
+        g.fillStyle = "#f2c94c"; g.font = "bold 30px 'Trebuchet MS', sans-serif"; g.fillText(F[0], x + 16, y + 76);
+        g.fillStyle = "#f4efe4"; g.font = "21px 'Trebuchet MS', sans-serif";
+        var words = F[1].split(" "), ln = "", ly = y + 112;
+        for (var wi = 0; wi < words.length; wi++) { var tt = ln ? ln + " " + words[wi] : words[wi]; if (g.measureText(tt).width > w - 32 && ln) { g.fillText(ln, x + 16, ly); ly += 27; ln = words[wi]; } else ln = tt; }
+        if (ln) g.fillText(ln, x + 16, ly);
+        g.globalAlpha = a; g.fillStyle = "rgba(255,255,255,0.5)";
+        for (i = 0; i < 14; i++) { g.beginPath(); g.arc(x + ((i * 71 + N.time * 10) % w), y + 40 + ((i * 37 + N.time * 16) % (h - 40)), 1.8, 0, 7); g.fill(); }
+        g.fillStyle = "#f2c94c"; g.fillRect(x, y + h - 4, w * Math.min(1, fk / 12), 4);
       } else if (TV.ch === "msg") {
         g.fillStyle = "#13281c"; g.fillRect(x, y, w, h);
         g.fillStyle = "#fff8e0"; g.textAlign = "center"; g.font = "bold 34px 'Trebuchet MS', sans-serif";
