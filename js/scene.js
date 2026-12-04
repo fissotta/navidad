@@ -16,7 +16,7 @@
     deskTop: 1225, deskZ: 1520,   // los que caminan (y >= 1560) pasan por delante; los sentados quedan detras
     deskTables: [
       { x0: 6320, x1: 7120, monitors: [{ x: 6385, k: "side", dir: 1 }, { x: 6725, k: "back" }, { x: 7070, k: "front" }] },
-      { x0: 7240, x1: 7680, monitors: [{ x: 7662, k: "side", dir: -1 }] }
+      { x0: 7240, x1: 7680, monitors: [{ x: 7335, k: "back", big: true }, { x: 7662, k: "side", dir: -1 }] }   // monitor grande de Issotta, detras de las figuritas
     ],
     desksList: [
       { id: "D1", x: 6545, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33" },

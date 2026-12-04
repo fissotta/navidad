@@ -333,7 +333,7 @@
         g.fillStyle = "rgba(40,30,30,0.12)"; g.fillRect(ox + 10, h - 26, w - 60, 24);
         // monitores: la mayoria de espaldas (miran a quienes estan sentados), uno de lado y uno de frente
         t.monitors.forEach(function (m) {
-          var x = m.x - t.x0 + ox, bot = top - 34, mw = 160, mh = 110;
+          var x = m.x - t.x0 + ox, bot = top - 34, mw = m.big ? 236 : 160, mh = m.big ? 150 : 110;
           box(g, x - 12, bot - 4, 24, 40, "#2b2d33", { r: 4, lw: 2 });
           box(g, x - 46, top - 10, 92, 12, "#2b2d33", { r: 5, lw: 2 });
           if (m.k === "back") {
