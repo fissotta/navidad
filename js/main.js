@@ -1,7 +1,7 @@
 /* Arranque: lienzo, bucle de dibujo (30 cps en la TV), toques y boton de sonido. */
 (function () {
   "use strict";
-  N.VER = "18";
+  N.VER = "19";
   var cv = document.getElementById("c"), g = cv.getContext("2d", { alpha: false });
   var cam = N.cam;
 
@@ -35,6 +35,13 @@
       await N.sim(sim);
       var taps = N.Q.get("tap");   // prueba: ?tap=x,y;x,y (coordenadas del mundo) y luego 2 s mas
       if (taps) { taps.split(";").forEach(function (p) { var q = p.split(","); N.director.tap(parseFloat(q[0]), parseFloat(q[1])); }); await N.sim(parseFloat(N.Q.get("tras")) || 2); }
+      if (N.Q.has("perf")) {   // ?perf: mide 300 cuadros y muestra cuanto cuesta cada tipo de objeto
+        N.ROT = 18; N.PERF = {}; var tt = performance.now();
+        for (var fr = 0; fr < 300; fr++) { step(1 / 30); var r0 = performance.now(); render(); N.PERF.TOTAL_render = (N.PERF.TOTAL_render || 0) + performance.now() - r0; if (fr % 30 === 0) await Promise.resolve(); }
+        var out = []; for (var kk in N.PERF) out.push(kk + "=" + (N.PERF[kk] / 300).toFixed(2));
+        N.perfOut = "PERF(ms/cuadro) " + out.sort().join(" ") + " total=" + ((performance.now() - tt) / 300).toFixed(2);
+        N.PERF = null;
+      }
       N.ROT = 0; N.TURBO = 0.0001;
     }
     last = performance.now(); requestAnimationFrame(frame);
@@ -89,20 +96,32 @@
     g.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
     // el lab es circular: se dibuja la vuelta k (y la siguiente si la vista cruza el empalme)
     var W = N.LAB.w, k0 = Math.floor(cam.x / W), k1 = Math.floor((cam.x + cam.vw) / W), k, i, a;
+    var tb = N.PERF ? performance.now() : 0;
     for (k = k0; k <= k1; k++) { g.save(); g.translate(k * W, 0); if (S && S.bg) S.bg.draw(g, k * W); g.restore(); }
+    if (N.PERF) N.PERF.fondo = (N.PERF.fondo || 0) + performance.now() - tb;
     var list = [], x0 = cam.x - 700, x1 = cam.x + cam.vw + 700;
     for (i = 0; i < N.actors.length; i++) {
       a = N.actors[i];
       if (!a.draw || a.layer || a.scene !== cam.scene) continue;
-      if (a.static) { for (k = k0; k <= k1; k++) list.push({ a: a, k: k, z: a.z }); }
+      if (a.static) {
+        for (k = k0; k <= k1; k++) {
+          if (a.bx1 != null && (a.bx1 + k * W < cam.x - 60 || a.bx0 + k * W > cam.x + cam.vw + 60)) continue;   // fuera de cuadro
+          list.push({ a: a, k: k, z: a.z });
+        }
+      }
       else if (a.x == null || (a.x > x0 && a.x < x1)) list.push({ a: a, k: 0, z: a.z });
     }
     list.sort(function (p, q) { return p.z - q.z; });
+    var P = N.PERF, t0;
     for (i = 0; i < list.length; i++) {
       var e = list[i];
-      if (e.k) { g.save(); g.translate(e.k * W, 0); e.a.draw(g); g.restore(); } else e.a.draw(g);
+      if (P) t0 = performance.now();
+      if (e.k) { g.save(); g.translate(e.k * W, 0); e.a.draw(g, e.k * W); g.restore(); } else e.a.draw(g, 0);
+      if (P) { var key = e.a.pk || (e.a.d ? "persona" : e.a.sp ? "bacteria" : e.a.def && e.a.k ? "personaje" : e.a.info ? "peluche" : e.a.fg ? "mueble" : "otro"); P[key] = (P[key] || 0) + performance.now() - t0; }
     }
+    if (P) t0 = performance.now();
     N.fx.draw(g, false); N.fx.draw(g, true);
+    if (P) P.particulas = (P.particulas || 0) + performance.now() - t0;
     for (k = k0; k <= k1; k++) { g.save(); g.translate(k * W, 0); N.debugDraw(g); g.restore(); }
     g.setTransform(1, 0, 0, 1, 0, 0);
     for (i = 0; i < N.actors.length; i++) { a = N.actors[i]; if (a.layer === "screen" && a.draw && a.scene === cam.scene) a.draw(g); }
@@ -111,7 +130,7 @@
       g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(8, 8, 520 * N.UI, 30 * N.UI);
       g.fillStyle = "#0f0"; g.font = Math.round(18 * N.UI) + "px monospace";
       if (N.errors && N.errors.length) { g.fillStyle = "#f44"; N.errors.slice(-6).forEach(function (m, i) { g.fillText(m.slice(0, 160), 14, (60 + i * 24) * N.UI); }); g.fillStyle = "#0f0"; }
-      document.title = "t=" + N.time.toFixed(1) + " P=" + N.actors.filter(function (a) { return a.d; }).map(function (a) { return a.d.id + "@" + Math.round(a.x) + "," + Math.round(a.y) + " a" + a.alpha.toFixed(2) + " h" + Math.round(a.hw); }).join(";") + " err=" + (N.errors ? N.errors.join(" | ") : "");
+      document.title = (N.perfOut || "") + " t=" + N.time.toFixed(1) + " P=" + N.actors.filter(function (a) { return a.d; }).map(function (a) { return a.d.id + "@" + Math.round(a.x) + "," + Math.round(a.y) + " a" + a.alpha.toFixed(2) + " h" + Math.round(a.hw); }).join(";") + " err=" + (N.errors ? N.errors.join(" | ") : "");
       g.fillText("t" + N.time.toFixed(0) + " " + fps + " fps · " + N.actors.length + " act · " + N.fx.count() + " part · " + cam.zone() + " · " + N.music.info(), 14, 30 * N.UI);
     }
   }

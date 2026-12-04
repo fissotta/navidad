@@ -110,13 +110,44 @@
     return { wire: wire, bulbs: bulbs };
   }
   FX.garlandActors = [];
+  function bulbV(lt, t, b, i) {
+    switch (lt.mode) {
+      case "twinkle": return 0.55 + 0.45 * Math.sin(t * 1.3 + b.ph * 3);
+      case "chase": return 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 - i * 0.55));
+      case "breathe": return 0.5 + 0.5 * Math.sin(t * 0.8);
+      case "wave": var q = Math.sin(t * 1.1 - i * 0.18); return 0.45 + 0.55 * q * q;
+      default: return 0.9;
+    }
+  }
   FX.initLights = function () {
     L.garlands.forEach(function (def) {
       var gl = buildGarland(def);
-      var ga = N.add({ scene: "lab", static: true, z: def.pts[0][1], kind: "garland", gl: gl, def: def, sw: 0,
+      var xs = gl.wire.map(function (p) { return p[0]; }), ys = gl.wire.map(function (p) { return p[1]; });
+      var gx0 = Math.min.apply(null, xs) - 20, gx1 = Math.max.apply(null, xs) + 20, gy0 = Math.min.apply(null, ys) - 20, gy1 = Math.max.apply(null, ys) + 30;
+      var ga = N.add({ scene: "lab", static: true, z: def.pts[0][1], kind: "garland", pk: "luces", gl: gl, def: def, sw: 0, bx0: gx0 - 40, bx1: gx1 + 40,
         update: function (dt) { this.sw *= Math.pow(0.3, dt); },
         draw: function (g) {
-        var W = this.gl.wire, B = this.gl.bulbs, lt = FX.lights, t = N.time, sw = this.sw, n0 = W.length;
+        var W = this.gl.wire, B = this.gl.bulbs, lt = FX.lights, t = N.time, sw = this.sw, n0 = W.length, i, b;
+        // cable y ampolletas quietos: una sola imagen (se rehace al cambiar los colores)
+        if (sw <= 0.01) {
+          if (!this.cache || this.cachePal !== lt.pal) {
+            var kk = Math.min(1, N.CH / 2160), cv = C.canvas((gx1 - gx0) * kk, (gy1 - gy0) * kk), cg = cv.getContext("2d");
+            cg.scale(kk, kk); cg.translate(-gx0, -gy0);
+            cg.strokeStyle = "rgba(40,60,40,0.75)"; cg.lineWidth = 2.2; cg.beginPath(); cg.moveTo(W[0][0], W[0][1]); for (i = 1; i < W.length; i++) cg.lineTo(W[i][0], W[i][1]); cg.stroke();
+            for (i = 0; i < B.length; i++) { cg.fillStyle = lt.pal[i % lt.pal.length]; cg.beginPath(); cg.ellipse(B[i].x, B[i].y, 5, 8, 0, 0, 7); cg.fill(); }
+            this.cache = cv; this.cachePal = lt.pal;
+          }
+          g.drawImage(this.cache, gx0, gy0, gx1 - gx0, gy1 - gy0);
+          var night0 = N.night || 0;
+          g.save(); g.globalCompositeOperation = "lighter";
+          var s0 = (N.LOW ? 26 : 34) + night0 * 18, mv = N.LOW ? 0.3 : 0.05;
+          for (i = 0; i < B.length; i++) {
+            b = B[i]; var v0 = bulbV(lt, t, b, i) * lt.on * lt.level; if (v0 <= mv) continue;
+            g.globalAlpha = v0 * (0.55 + night0 * 0.45); g.drawImage(C.glow(lt.pal[i % lt.pal.length]), b.x - s0, b.y - s0, s0 * 2, s0 * 2);
+          }
+          g.restore();
+          return;
+        }
         var off = function (x, k) { return sw > 0.01 ? sw * 16 * Math.sin(t * 7 - k * 0.5) * Math.sin(Math.PI * N.clamp((x - W[0][0]) / (W[n0 - 1][0] - W[0][0]), 0, 1)) : 0; };
         g.save();
         g.strokeStyle = "rgba(40,60,40,0.75)"; g.lineWidth = 2.2; g.beginPath();
@@ -154,7 +185,7 @@
   FX.initWindow = function () {
     var gl = L.spots.glass, stars = [];
     for (var i = 0; i < 40; i++) stars.push([gl[0] + Math.random() * gl[2], gl[1] + Math.random() * gl[3] * 0.6, Math.random() * 6]);
-    N.add({ scene: "lab", static: true, z: 1, draw: function (g) {
+    N.add({ scene: "lab", static: true, z: 1, pk: "ventana", bx0: 4780, bx1: 6130, draw: function (g) {
       var n = N.night || 0;
       if (n < 0.02) return;
       g.save(); g.globalAlpha = n * 0.8;
@@ -217,7 +248,7 @@
     var x = tvR[0] + 8, y = tvR[1] + 8, w = tvR[2] - 16, h = tvR[3] - 18;
     var flames = [];
     for (var i = 0; i < (N.LOW ? 7 : 16); i++) flames.push({ x: Math.random(), ph: Math.random() * 6, s: 0.5 + Math.random() * 0.5 });
-    N.add({ scene: "lab", static: true, z: 2, draw: function (g) {
+    N.add({ scene: "lab", static: true, z: 2, pk: "tv", bx0: 360, bx1: 880, draw: function (g) {
       if (TV.ch === "off") return;
       var t = N.time - TV.t0, a = Math.min(1, t / 1.2);
       g.save(); g.globalAlpha = a; g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -264,17 +295,23 @@
         g.globalCompositeOperation = "source-over"; g.fillStyle = "#e8eef5"; g.fillRect(x, y + h * 0.85, w, h * 0.15);
       } else if (TV.ch === "mundo") {
         if (N.time - TV.ft0 > 12) { TV.fact = factBag.next(); TV.ft0 = N.time; }
-        var F = FACTS[TV.fact], fk = N.time - TV.ft0, fa = Math.min(1, fk / 0.6, (12 - fk) / 0.6);
-        var bg = g.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, "#1d3b2a"); bg.addColorStop(1, "#122418");
-        g.fillStyle = bg; g.fillRect(x, y, w, h);
-        g.fillStyle = "#c8262e"; g.fillRect(x, y, w, 34);
-        g.fillStyle = "#fff8e0"; g.font = "bold 20px 'Trebuchet MS', sans-serif"; g.textAlign = "left"; g.fillText("Navidad en el mundo", x + 14, y + 24);
-        g.globalAlpha = a * fa;
-        g.fillStyle = "#f2c94c"; g.font = "bold 30px 'Trebuchet MS', sans-serif"; g.fillText(F[0], x + 16, y + 76);
-        g.fillStyle = "#f4efe4"; g.font = "21px 'Trebuchet MS', sans-serif";
-        var words = F[1].split(" "), ln = "", ly = y + 112;
-        for (var wi = 0; wi < words.length; wi++) { var tt = ln ? ln + " " + words[wi] : words[wi]; if (g.measureText(tt).width > w - 32 && ln) { g.fillText(ln, x + 16, ly); ly += 27; ln = words[wi]; } else ln = tt; }
-        if (ln) g.fillText(ln, x + 16, ly);
+        var fk = N.time - TV.ft0, fa = Math.min(1, fk / 0.6, (12 - fk) / 0.6);
+        if (!TV.scr || TV.scrFact !== TV.fact) {   // fondo, titulo y texto del dato: una sola imagen
+          var kk = Math.min(1, N.CH / 2160) * 1.5, sc = C.canvas(w * kk, h * kk), sg = sc.getContext("2d"), F = FACTS[TV.fact];
+          sg.scale(kk, kk);
+          var bg = sg.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#1d3b2a"); bg.addColorStop(1, "#122418");
+          sg.fillStyle = bg; sg.fillRect(0, 0, w, h);
+          sg.fillStyle = "#c8262e"; sg.fillRect(0, 0, w, 34);
+          sg.fillStyle = "#fff8e0"; sg.font = "bold 20px 'Trebuchet MS', sans-serif"; sg.fillText("Navidad en el mundo", 14, 24);
+          sg.fillStyle = "#f2c94c"; sg.font = "bold 30px 'Trebuchet MS', sans-serif"; sg.fillText(F[0], 16, 76);
+          sg.fillStyle = "#f4efe4"; sg.font = "21px 'Trebuchet MS', sans-serif";
+          var words = F[1].split(" "), ln = "", ly = 112;
+          for (var wi = 0; wi < words.length; wi++) { var tt = ln ? ln + " " + words[wi] : words[wi]; if (sg.measureText(tt).width > w - 32 && ln) { sg.fillText(ln, 16, ly); ly += 27; ln = words[wi]; } else ln = tt; }
+          if (ln) sg.fillText(ln, 16, ly);
+          TV.scr = sc; TV.scrFact = TV.fact;
+        }
+        g.fillStyle = "#122418"; g.fillRect(x, y, w, h);
+        g.globalAlpha = a * fa; g.drawImage(TV.scr, x, y, w, h);
         g.globalAlpha = a; g.fillStyle = "rgba(255,255,255,0.5)";
         for (i = 0; i < 14; i++) { g.beginPath(); g.arc(x + ((i * 71 + N.time * 10) % w), y + 40 + ((i * 37 + N.time * 16) % (h - 40)), 1.8, 0, 7); g.fill(); }
         g.fillStyle = "#f2c94c"; g.fillRect(x, y + h - 4, w * Math.min(1, fk / 12), 4);
@@ -293,21 +330,26 @@
 
   /* ---------- reloj de pared con la hora real ---------- */
   FX.initClock = function () {
-    var r = L.spots.clock, cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, R = r[2] / 2;
-    N.add({ scene: "lab", static: true, z: 3, draw: function (g) {
+    var r = L.spots.clock, cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2, R = r[2] / 2, face = null;
+    N.add({ scene: "lab", static: true, z: 3, pk: "reloj", bx0: 7460, bx1: 7640, draw: function (g) {
       var d = new Date(), ex = N.touch ? N.touch.clockExtra() : 0, h = d.getHours() % 12 + (d.getMinutes() + ex) / 60, m = d.getMinutes() + d.getSeconds() / 60 + ex;
+      if (!face) {   // esfera, marcas y acebo: una sola imagen
+        var kk = Math.min(1, N.CH / 2160) * 2, S2 = R * 2 + 30;
+        face = C.canvas(S2 * kk, S2 * kk); var fg = face.getContext("2d"); fg.scale(kk, kk); fg.translate(S2 / 2 - cx, S2 / 2 - cy);
+        fg.fillStyle = "rgba(60,40,30,0.1)"; fg.beginPath(); fg.arc(cx + 6, cy + 8, R, 0, 7); fg.fill();
+        fg.fillStyle = "#fbfaf6"; fg.strokeStyle = "#c8262e"; fg.lineWidth = 10; fg.beginPath(); fg.arc(cx, cy, R - 5, 0, 7); fg.fill(); fg.stroke();
+        fg.fillStyle = "#6a5a5a"; for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; fg.beginPath(); fg.arc(cx + Math.cos(a) * (R - 22), cy + Math.sin(a) * (R - 22), i % 3 ? 3 : 5, 0, 7); fg.fill(); }
+        fg.fillStyle = "#3f8a4a"; fg.beginPath(); fg.ellipse(cx - 24, cy - R + 4, 16, 8, -0.4, 0, 7); fg.ellipse(cx + 2, cy - R, 16, 8, 0.4, 0, 7); fg.fill();
+        fg.fillStyle = "#d0242c"; fg.beginPath(); fg.arc(cx - 8, cy - R + 6, 6, 0, 7); fg.arc(cx + 4, cy - R + 9, 6, 0, 7); fg.fill();
+        face.S2 = S2;
+      }
       g.save();
-      g.fillStyle = "rgba(60,40,30,0.1)"; g.beginPath(); g.arc(cx + 6, cy + 8, R, 0, 7); g.fill();
-      g.fillStyle = "#fbfaf6"; g.strokeStyle = "#c8262e"; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, R - 5, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = "#6a5a5a"; for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2; g.beginPath(); g.arc(cx + Math.cos(a) * (R - 22), cy + Math.sin(a) * (R - 22), i % 3 ? 3 : 5, 0, 7); g.fill(); }
+      g.drawImage(face, cx - face.S2 / 2, cy - face.S2 / 2, face.S2, face.S2);
       g.strokeStyle = "#3a2a2a"; g.lineCap = "round";
       var ha = h / 12 * Math.PI * 2 - Math.PI / 2, ma = m / 60 * Math.PI * 2 - Math.PI / 2;
       g.lineWidth = 8; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ha) * R * 0.45, cy + Math.sin(ha) * R * 0.45); g.stroke();
       g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ma) * R * 0.68, cy + Math.sin(ma) * R * 0.68); g.stroke();
       g.fillStyle = "#c8262e"; g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fill();
-      // ramita de acebo
-      g.fillStyle = "#3f8a4a"; g.beginPath(); g.ellipse(cx - 24, cy - R + 4, 16, 8, -0.4, 0, 7); g.ellipse(cx + 2, cy - R, 16, 8, 0.4, 0, 7); g.fill();
-      g.fillStyle = "#d0242c"; g.beginPath(); g.arc(cx - 8, cy - R + 6, 6, 0, 7); g.arc(cx + 4, cy - R + 9, 6, 0, 7); g.fill();
       g.restore();
     } });
   };
@@ -326,7 +368,7 @@
     } });
   };
   FX.initFlasks = function () {
-    N.add({ scene: "lab", static: true, z: 4, draw: function (g) {
+    N.add({ scene: "lab", static: true, z: 4, pk: "matraces", bx0: 2000, bx1: 2800, draw: function (g) {
       for (var i = 0; i < L.flasks.length; i++) {
         var v = FX.flaskGlow[i]; if (v < 0.02) continue;
         var f = L.flasks[i], s = f[2] * 1.6;

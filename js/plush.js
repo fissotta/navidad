@@ -25,6 +25,14 @@
   function Plush(id, i, k) {
     var I = this.info = N.PLUSH_INFO[id];
     this.id = id; this.static = true; this.scene = "lab"; this.z = 900;
+    this.bx0 = X0 + i * STEP - 20; this.bx1 = this.bx0 + BOX_W + 40;
+    // caja (sombra, marco de madera e interior de color): una sola imagen
+    this.boxSpr = C.part(-8, -8, BOX_W + 16, BOX_H + 16, k, function (g) {
+      g.fillStyle = "rgba(60,40,30,0.12)"; g.fillRect(6, 8, BOX_W, BOX_H);
+      g.beginPath(); C.rrect(0, 0, BOX_W, BOX_H, 4)(g); g.fillStyle = "#c9935a"; g.fill(); g.strokeStyle = "rgba(96,74,74,0.5)"; g.lineWidth = 2; g.stroke();
+      var gr = g.createLinearGradient(0, 8, 0, BOX_H - 8); gr.addColorStop(0, N.shade(I.box, -0.35)); gr.addColorStop(0.3, I.box); gr.addColorStop(1, N.shade(I.box, 0.08));
+      g.fillStyle = gr; g.fillRect(8, 8, BOX_W - 16, BOX_H - 16);
+    });
     this.bx = X0 + i * STEP; this.by = SHELF_Y - BOX_H;
     this.px = this.bx + BOX_W / 2; this.py = this.by + 26;   // punto de donde cuelga
     this.awake = 0; this.wantAwake = 0; this.hat = null; this.hatA = 0;
@@ -57,10 +65,7 @@
     var I = this.info, bx = this.bx, by = this.by, t = N.time + this.ph * 0.3, a = this.awake;
     // caja
     g.save();
-    g.fillStyle = "rgba(60,40,30,0.12)"; g.fillRect(bx + 6, by + 8, BOX_W, BOX_H);
-    g.beginPath(); C.rrect(bx, by, BOX_W, BOX_H, 4)(g); g.fillStyle = "#c9935a"; g.fill(); g.strokeStyle = "rgba(96,74,74,0.5)"; g.lineWidth = 2; g.stroke();
-    var gr = g.createLinearGradient(0, by + 8, 0, by + BOX_H - 8); gr.addColorStop(0, N.shade(I.box, -0.35)); gr.addColorStop(0.3, I.box); gr.addColorStop(1, N.shade(I.box, 0.08));
-    g.fillStyle = gr; g.fillRect(bx + 8, by + 8, BOX_W - 16, BOX_H - 16);
+    C.draw(g, this.boxSpr, bx, by, 0, 1);
     // peluche colgando
     var rot = Math.sin(t * 0.9) * 0.012 + Math.sin(t * 1.7) * 0.04 * a + Math.sin(t * 3.2) * 0.14 * this.danceA;
     var sy = 1 + Math.sin(t * 2.1) * 0.015 * (0.3 + a) + this.sing * 0.05, sx = 1 / Math.sqrt(sy);

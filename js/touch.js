@@ -32,7 +32,7 @@
   }
 
   /* ---------- estado de los objetos ---------- */
-  var door = { o: 0, target: 0 };
+  var door = { o: 0, target: 0 }, doorSpr = null;
   var blinds = [{ x0: 4822, x1: 5250, lv: 560, to: 560 }, { x0: 5262, x1: 5658, lv: 1150, to: 1150 }, { x0: 5682, x1: 6078, lv: 980, to: 980 }];
   var fridge = { o: 0, target: 0 };
   var spins = {};   // centrifugas
@@ -288,33 +288,39 @@
     setup();
     N.FG.forEach(function (a) { a.onTap = function () { fgTap(a, N.cam.x + N.cam.vw / 2); }; });
     // pino (pared, detras de todo)
-    N.add({ scene: "lab", static: true, z: 0.5, update: function (dt) { for (var i = 0; i < HOOKS; i++) segAmp[i] *= Math.pow(0.35, dt); },
-      draw: function (g) {
-        var t = N.time, x0 = N.wrapX(N.cam.x) - SEG, dw = SEG + 80;
+    N.add({ scene: "lab", static: true, pk: "pino", z: 0.5, update: function (dt) { for (var i = 0; i < HOOKS; i++) segAmp[i] *= Math.pow(0.35, dt); },
+      draw: function (g, off) {
+        var t = N.time, dw = SEG + 80, vx0 = N.cam.x - (off || 0) - SEG, vx1 = N.cam.x + N.cam.vw - (off || 0) + SEG;
         for (var i = 0; i < HOOKS; i++) {
-          var hx = i * SEG, a = Math.sin(t * 0.7 + i * 1.3) * 0.006 + segAmp[i] * Math.sin(t * 7 + i) * 0.06;
+          var hx = i * SEG; if (hx + SEG < vx0 || hx > vx1) continue;   // solo los tramos visibles
+          var a = Math.sin(t * 0.7 + i * 1.3) * 0.006 + segAmp[i] * Math.sin(t * 7 + i) * 0.06;
           g.save(); g.translate(hx + SEG / 2, 400); g.rotate(a); g.drawImage(pineSpr, -SEG / 2 - 40, 0, dw, 130); g.restore();
         }
-        for (i = 0; i <= HOOKS; i++) g.drawImage(bowSpr, i * SEG - 45, 408, 90, 70);
+        for (i = 0; i <= HOOKS; i++) { if (i * SEG + 60 < vx0 || i * SEG - 60 > vx1) continue; g.drawImage(bowSpr, i * SEG - 45, 408, 90, 70); }
       } });
     // puerta
-    N.add({ scene: "lab", static: true, z: 0.8, update: function (dt) { door.o = N.smooth(door.o, door.target, 5, dt); },
+    N.add({ scene: "lab", static: true, pk: "puerta", z: 0.8, bx0: 1000, bx1: 1310, update: function (dt) { door.o = N.smooth(door.o, door.target, 5, dt); },
       draw: function (g) {
         var o = door.o, w = 250 * (1 - 0.82 * o);
+        if (!doorSpr) {   // hoja de la puerta con ventanita, corona y letrero: una sola imagen
+          var kk = Math.min(1, N.CH / 2160); doorSpr = C.canvas(250 * kk, 725 * kk); var dg = doorSpr.getContext("2d"); dg.scale(kk, kk);
+          var gr = dg.createLinearGradient(0, 0, 0, 725); gr.addColorStop(0, "#d4a06c"); gr.addColorStop(1, "#b98450");
+          dg.beginPath(); C.rrect(1.5, 1.5, 247, 722, 4)(dg); dg.fillStyle = gr; dg.fill(); dg.strokeStyle = OUT; dg.lineWidth = 3; dg.stroke();
+          dg.beginPath(); C.rrect(70, 50, 110, 140, 6)(dg); dg.fillStyle = "#cfe6f2"; dg.fill(); dg.stroke();
+          dg.beginPath(); dg.arc(220, 380, 13, 0, 7); dg.fillStyle = "#d8c070"; dg.fill(); dg.stroke();
+          dg.lineWidth = 24; dg.strokeStyle = "#3f8a4a"; dg.beginPath(); dg.arc(125, 290, 62, 0, 7); dg.stroke();
+          for (var a = 0; a < 10; a++) { dg.fillStyle = a % 2 ? "#d0242c" : "#f2c94c"; dg.beginPath(); dg.arc(125 + Math.cos(a * 0.63) * 62, 290 + Math.sin(a * 0.63) * 62, 8, 0, 7); dg.fill(); }
+          dg.fillStyle = "#d0242c"; dg.beginPath(); dg.ellipse(105, 355, 22, 14, 0, 0, 7); dg.ellipse(145, 355, 22, 14, 0, 0, 7); dg.fill();
+          dg.beginPath(); C.rrect(75, 210, 100, 40, 4)(dg); dg.fillStyle = "#fbfaf6"; dg.fill(); dg.strokeStyle = OUT; dg.lineWidth = 2; dg.stroke();
+          dg.fillStyle = "#3a3a3a"; dg.font = "bold 22px sans-serif"; dg.textAlign = "center"; dg.fillText("LAB", 125, 238);
+        }
         g.save(); g.translate(1030, 780); g.transform(w / 250, -0.09 * o, 0, 1, 0, 0);
-        var gr = g.createLinearGradient(0, 0, 0, 725); gr.addColorStop(0, N.shade("#d4a06c", -o * 0.25)); gr.addColorStop(1, N.shade("#b98450", -o * 0.25));
-        g.beginPath(); C.rrect(0, 0, 250, 725, 4)(g); g.fillStyle = gr; g.fill(); g.strokeStyle = OUT; g.lineWidth = 3; g.stroke();
-        g.beginPath(); C.rrect(70, 50, 110, 140, 6)(g); g.fillStyle = "#cfe6f2"; g.fill(); g.stroke();
-        g.beginPath(); g.arc(220, 380, 13, 0, 7); g.fillStyle = "#d8c070"; g.fill(); g.stroke();
-        g.lineWidth = 24; g.strokeStyle = "#3f8a4a"; g.beginPath(); g.arc(125, 290, 62, 0, 7); g.stroke();
-        for (var a = 0; a < 10; a++) { g.fillStyle = a % 2 ? "#d0242c" : "#f2c94c"; g.beginPath(); g.arc(125 + Math.cos(a * 0.63) * 62, 290 + Math.sin(a * 0.63) * 62, 8, 0, 7); g.fill(); }
-        g.fillStyle = "#d0242c"; g.beginPath(); g.ellipse(105, 355, 22, 14, 0, 0, 7); g.ellipse(145, 355, 22, 14, 0, 0, 7); g.fill();
-        g.beginPath(); C.rrect(75, 210, 100, 40, 4)(g); g.fillStyle = "#fbfaf6"; g.fill(); g.strokeStyle = OUT; g.lineWidth = 2; g.stroke();
-        g.fillStyle = "#3a3a3a"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.fillText("LAB", 125, 238);
+        g.drawImage(doorSpr, 0, 0, 250, 725);
+        if (o > 0.02) { g.fillStyle = "rgba(0,0,0," + (o * 0.25) + ")"; g.fillRect(0, 0, 250, 725); }
         g.restore();
       } });
     // persianas
-    N.add({ scene: "lab", static: true, z: 1.6, update: function (dt) { blinds.forEach(function (b) { b.lv = N.smooth(b.lv, b.to, 2.5, dt); }); },
+    N.add({ scene: "lab", static: true, pk: "persianas", z: 1.6, bx0: 4800, bx1: 6100, update: function (dt) { blinds.forEach(function (b) { b.lv = N.smooth(b.lv, b.to, 2.5, dt); }); },
       draw: function (g) {
         blinds.forEach(function (b) {
           if (b.lv < 552) return;
@@ -327,7 +333,7 @@
         });
       } });
     // refrigerador abierto: luz fria y neblina
-    N.add({ scene: "lab", static: true, z: 2, update: function (dt) {
+    N.add({ scene: "lab", static: true, pk: "refri", z: 2, bx0: 3500, bx1: 4100, update: function (dt) {
         fridge.o = N.smooth(fridge.o, fridge.target, 4, dt);
         if (fridge.o > 0.3 && Math.random() < dt * 12) N.fx.add({ type: "smoke", x: N.near(3875) + N.rnd(-150, 150), y: N.rnd(700, 1350), vx: N.rnd(-20, 20), vy: N.rnd(10, 40), s: N.rnd(20, 40), life: 2.2, a: 0.6, c: "rgba(230,245,255,0.35)" });
       },
@@ -343,7 +349,7 @@
         g.restore();
       } });
     // cajones abiertos
-    N.add({ scene: "lab", static: true, z: 1000, update: function (dt) { DRAWERS.forEach(function (d) { d.o = N.smooth(d.o, d.target, 6, dt); }); },
+    N.add({ scene: "lab", static: true, pk: "cajones", z: 1000, update: function (dt) { DRAWERS.forEach(function (d) { d.o = N.smooth(d.o, d.target, 6, dt); }); },
       draw: function (g) {
         for (var i = 0; i < DRAWERS.length; i++) {
           var d = DRAWERS[i]; if (d.o < 0.02) continue;
@@ -356,7 +362,7 @@
         }
       } });
     // centrifugas girando y la incubadora tibia
-    N.add({ scene: "lab", static: true, z: 1001, update: function (dt) { for (var k in spins) spins[k] = Math.max(0, spins[k] - dt); incub = Math.max(0, incub - dt); clockSpin = Math.max(0, clockSpin - dt); },
+    N.add({ scene: "lab", static: true, pk: "equipos", z: 1001, update: function (dt) { for (var k in spins) spins[k] = Math.max(0, spins[k] - dt); incub = Math.max(0, incub - dt); clockSpin = Math.max(0, clockSpin - dt); },
       draw: function (g) {
         [["b", 2955, 1095, 26], ["f", 9245, 1100, 22]].forEach(function (c) {
           var s = spins[c[0]]; if (!s) return;

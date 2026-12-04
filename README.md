@@ -68,7 +68,7 @@ En la TV (Tizen) se dibuja a ~30 cuadros por segundo (`?alto=720` dibuja a menor
 
 `?debug` (coordenadas, cps, errores) · `?ev=peluchesCantan` (lanza un evento; ver `EVENTS` en `js/director.js`) ·
 `?x=6000` (posición de la cámara) · `?giro=18` (velocidad de giro, 0 = quieta) · `?noche=1` · `?turbo=5` · `?lento` (modo TV en un PC) · `?bajo` (fondo liviano) ·
-`?vol=0.3` · `?musica=off` · `?galeria` (todos los personajes juntos) · `?cruce` (dos personas que se cruzan) · `?oops` (los accidentes siempre) · `?sim=10` (adelanta 10 s).
+`?vol=0.3` · `?musica=off` · `?galeria` (todos los personajes juntos) · `?cruce` (dos personas que se cruzan) · `?oops` (los accidentes siempre) · `?sim=10` (adelanta 10 s) · `?sim=20&perf` (mide cuánto cuesta dibujar cada tipo de objeto).
 
 ## Archivos
 

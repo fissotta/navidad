@@ -382,7 +382,7 @@
       { c: plant, x: 4360, y: 1400, w: 760, h: 640, z: 2040, kind: "plant" }].forEach(function (o) { list.push(o); });
     N.FG = [];
     list.forEach(function (o) {
-      var a = { scene: "lab", static: true, z: o.z, fg: true, o: o, kind: o.kind, spin: 0, roll: 0, rollV: 0, shake: 0,
+      var a = { scene: "lab", static: true, z: o.z, fg: true, o: o, kind: o.kind, bx0: o.x - 200, bx1: o.x + o.w + 200, spin: 0, roll: 0, rollV: 0, shake: 0,
         update: function (dt) {
           if (this.spin > 0) this.spin = Math.max(0, this.spin - dt);
           this.roll += this.rollV * dt; this.rollV *= Math.pow(0.25, dt); this.roll *= Math.pow(0.6, dt);
