@@ -240,8 +240,10 @@
     if (TV.ch === "mundo") { TV.fact = factBag.next(); TV.ft0 = N.time; }
   };
   FX.tvTap = function () {
-    if (TV.ch === "mundo") { TV.fact = factBag.next(); TV.ft0 = N.time; } else FX.tvNext("mundo");
+    if (TV.ch === "mundo" && N.chance(0.75)) { TV.fact = factBag.next(); TV.ft0 = N.time; } else FX.tvNext(TV.ch === "cuenta" ? "mundo" : "cuenta");
   };
+  /* canal temporal (microscopio) que luego vuelve a "mundo" */
+  FX.tvShow = function (ch, dur) { FX.tvNext(ch); TV.until = N.time + (dur || 20); };
   FX.tvOff = function () { TV.ch = "off"; };
   var GENERA = ["Acidithiobacillus", "Fervidacidithiobacillus", "Igneacidithiobacillus", "Ambacidithiobacillus", "Thermithiobacillus"];
   FX.initTV = function () {
@@ -250,6 +252,9 @@
     for (var i = 0; i < (N.LOW ? 7 : 16); i++) flames.push({ x: Math.random(), ph: Math.random() * 6, s: 0.5 + Math.random() * 0.5 });
     N.add({ scene: "lab", static: true, z: 2, pk: "tv", bx0: 360, bx1: 880, draw: function (g) {
       if (TV.ch === "off") return;
+      if (TV.until && N.time > TV.until) { TV.until = 0; FX.tvNext("mundo"); }
+      // cada tanto la TV muestra la cuenta regresiva
+      if (TV.ch === "mundo" && N.time - TV.t0 > 50 && !TV.until) { TV.until = N.time + 12; FX.tvNext("cuenta"); TV.until = N.time + 12; }
       var t = N.time - TV.t0, a = Math.min(1, t / 1.2);
       g.save(); g.globalAlpha = a; g.beginPath(); g.rect(x, y, w, h); g.clip();
       if (TV.ch === "fire") {
@@ -315,6 +320,30 @@
         g.globalAlpha = a; g.fillStyle = "rgba(255,255,255,0.5)";
         for (i = 0; i < 14; i++) { g.beginPath(); g.arc(x + ((i * 71 + N.time * 10) % w), y + 40 + ((i * 37 + N.time * 16) % (h - 40)), 1.8, 0, 7); g.fill(); }
         g.fillStyle = "#f2c94c"; g.fillRect(x, y + h - 4, w * Math.min(1, fk / 12), 4);
+      } else if (TV.ch === "cuenta") {
+        var cd = N.extras ? N.extras.countdown() : ["?", ""];
+        g.fillStyle = "#13281c"; g.fillRect(x, y, w, h);
+        g.fillStyle = "#c8262e"; g.fillRect(x, y, w, 34); g.fillStyle = "#fff8e0"; g.font = "bold 20px 'Trebuchet MS', sans-serif"; g.textAlign = "left"; g.fillText("Cuenta regresiva", x + 14, y + 24);
+        g.textAlign = "center"; g.fillStyle = "#f2c94c"; g.font = "bold " + (cd[0].length > 3 ? 60 : 110) + "px 'Trebuchet MS', sans-serif"; g.fillText(cd[0], x + w / 2, y + 150);
+        g.fillStyle = "#f4efe4"; g.font = "bold 28px 'Trebuchet MS', sans-serif"; g.fillText(cd[1], x + w / 2, y + 200);
+        for (i = 0; i < 18; i++) { g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x + ((i * 53 + N.time * 8) % w), y + 36 + ((i * 37 + N.time * 20) % (h - 36)), 2, 0, 7); g.fill(); }
+      } else if (TV.ch === "micro") {
+        // vista al microscopio: bacterias del paper nadando
+        g.fillStyle = "#0b0b0c"; g.fillRect(x, y, w, h);
+        var mcx = x + w / 2, mcy = y + h / 2, mr = h * 0.46;
+        g.save(); g.beginPath(); g.arc(mcx, mcy, mr, 0, 7); g.clip();
+        var mg = g.createRadialGradient(mcx, mcy, 10, mcx, mcy, mr); mg.addColorStop(0, "#f4f0d8"); mg.addColorStop(1, "#c9c2a0"); g.fillStyle = mg; g.fillRect(mcx - mr, mcy - mr, mr * 2, mr * 2);
+        if (!TV.bugs) { TV.bugs = []; for (i = 0; i < 14; i++) TV.bugs.push({ x: Math.random(), y: Math.random(), a: Math.random() * 6, v: 0.03 + Math.random() * 0.04, sp: N.pick(N.SPECIES) }); }
+        TV.bugs.forEach(function (b2, bi) {
+          b2.a += Math.sin(N.time * 0.7 + bi) * 0.02; b2.x = (b2.x + Math.cos(b2.a) * b2.v * 0.016 + 1) % 1; b2.y = (b2.y + Math.sin(b2.a) * b2.v * 0.016 + 1) % 1;
+          var bx = mcx - mr + b2.x * mr * 2, by = mcy - mr + b2.y * mr * 2;
+          g.save(); g.translate(bx, by); g.rotate(b2.a); g.fillStyle = N.rgba(N.hex2rgb(b2.sp.col), 0.85); g.beginPath(); C.rrect(-14, -5, 28, 10, 5)(g); g.fill();
+          g.strokeStyle = N.rgba(N.hex2rgb(b2.sp.col), 0.7); g.lineWidth = 1.5; g.beginPath(); for (var q = 0; q < 8; q++) g.lineTo(-14 - q * 3, Math.sin(N.time * 12 - q) * 2.5); g.stroke(); g.restore();
+        });
+        g.restore();
+        g.strokeStyle = "#333"; g.lineWidth = 6; g.beginPath(); g.arc(mcx, mcy, mr, 0, 7); g.stroke();
+        var lab = TV.bugs[Math.floor(N.time / 4) % TV.bugs.length].sp.name;
+        g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(x, y + h - 30, w, 30); g.fillStyle = "#fff8e0"; g.font = "italic 17px Georgia, serif"; g.textAlign = "center"; g.fillText(lab + " (1000×)", x + w / 2, y + h - 10);
       } else if (TV.ch === "msg") {
         g.fillStyle = "#13281c"; g.fillRect(x, y, w, h);
         g.fillStyle = "#fff8e0"; g.textAlign = "center"; g.font = "bold 34px 'Trebuchet MS', sans-serif";

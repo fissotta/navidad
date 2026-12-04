@@ -401,7 +401,8 @@
           sg.fillStyle = "rgba(255,255,255,0.06)"; for (var yy = -sR; yy < sR; yy += 4) for (var xx = -sR; xx < sR; xx += 4) if (xx * xx + yy * yy < sR * sR * 0.78) sg.fillRect(xx, yy, 1.4, 1.4);
           sg.fillStyle = "#c9ccd2"; sg.fillRect(-sR * 0.32, -sR * 0.05, sR * 0.64, 3.5);
           sg.strokeStyle = "rgba(255,255,255,0.18)"; sg.lineWidth = 2; sg.beginPath(); sg.arc(0, 0, sR - 1, Math.PI * 1.1, Math.PI * 1.6); sg.stroke();
-          sg.strokeStyle = "#2a2b30"; sg.lineWidth = 3; sg.beginPath(); sg.moveTo(-sR * 0.2, sR * 0.9); sg.lineTo(-sR * 0.35, sR + 10); sg.stroke();
+          sg.strokeStyle = "#2a2b30"; sg.lineWidth = 4; sg.lineCap = "round";   // dos patitas iguales
+          [-1, 1].forEach(function (s) { sg.beginPath(); sg.moveTo(s * sR * 0.42, sR * 0.82); sg.lineTo(s * sR * 0.6, sR + 11); sg.stroke(); });
           spkSpr.S2 = S2;
         }
         var pulse = 1;

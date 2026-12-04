@@ -514,6 +514,7 @@
         return;
       }
     }
+    if (N.extras && N.extras.tap(wx, wy)) return;
     if (N.touch.tap(wx, wy)) return;
     var xb = N.wrapX(wx), S = L.spots;
     if (inR(S.shelf, xb, wy)) { if (!N.plush.busy && cooled("shelf", 25)) D.run("peluchesSaludan"); return; }
@@ -523,6 +524,7 @@
     if (inR(S.board, xb, wy)) { say(wx, wy, N.pick(["5 géneros en la clase Acidithiobacillia", "Moya-Beltrán et al. 2021", "Este árbol lo dibujó bioinfo"]), 3.5); return; }
     if (inR(S.flasks, xb, wy)) {
       var best = 0, bd = 1e9; L.flasks.forEach(function (f, k) { var dd = Math.abs(f[0] - xb); if (dd < bd) { bd = dd; best = k; } });
+      if (N.extras && N.extras.flaskTap(best, wx, wy)) return;
       if (N.touch.oops("flask", wx, wy)) return;
       FX.bubbleFlask(best, 6); N.music.sfx("pop");
       if (cooled("flaskB", 5)) { var f = L.flasks[best], fx = N.near(f[0]), b = N.spawnBact(N.pick(N.SPECIES), fx, f[1] + 900, { len: 90, fly: true, alt: 1000, label: 99 }); b.walkTo(fx + N.rnd(-300, 300), f[1] + 900, 0.3).then(function () { return b.say(N.pick(b.sp.lines), 2.5); }).then(function () { b.leave(); }); }
@@ -534,10 +536,15 @@
   function say(x, y, txt, d) { N.bubble({ headPos: function () { return [x, y]; }, scene: "lab" }, txt, d); }
   function tapPerson(p) {
     var d = p.d;
+    if (N.extras && !p.sit && N.chance(0.22) && N.extras.snowFight(p)) return;   // guerra de bolas de nieve
+    if (d.id === "sofi" && N.chance(0.35)) { p.do("seal", 2); p.say("¡ORK ORK ORK!", 2); [0, 0.3, 0.6].forEach(function (s) { setTimeout(function () { N.music.sfx("thud"); }, s * 1000); }); return; }
     if (p.act !== "sleep") p.do(N.chance(0.6) ? "wave" : "cheer", 1.8);
     else { p.act = "idle"; p.do("jump", 0.8); }
     var lines = d.role === "pi" ? PI_LINES : d.role === "bio" ? BIO_LINES : LAB_LINES;
     p.say(N.chance(0.3) ? "¡Hola! Soy " + d.name : N.chance(0.25) ? N.pick(XMAS_LINES) : personal(d, lines, 0.7), 3);
   }
+  D.addEvent = ev;
+  D.h = { lane: lane, release: release, hasLane: hasLane, offL: offL, offR: offR, midX: midX, free: free, freeN: freeN, side: side, sideX: sideX, other: other,
+    exit: exit, enter: enter, personal: personal, cooled: cooled, station: station, say: say, maybeXmas: maybeXmas };
   var posterMsgs = ["Moya-Beltrán et al. 2021: la clase Acidithiobacillia", "5 géneros: Acidithiobacillus, Fervidacidithiobacillus, Igneacidithiobacillus, Ambacidithiobacillus y Thermithiobacillus", "Viven a pH 2… ¡y felices!"];
 })();

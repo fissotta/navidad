@@ -1,7 +1,7 @@
 /* Arranque: lienzo, bucle de dibujo (30 cps en la TV), toques y boton de sonido. */
 (function () {
   "use strict";
-  N.VER = "23";
+  N.VER = "24";
   var cv = document.getElementById("c"), g = cv.getContext("2d", { alpha: false });
   var cam = N.cam;
 
@@ -25,6 +25,7 @@
     await N.loadScenes(prog);
     N.buildPlush(Math.min(1, N.CH / 2160) * 3.4);
     N.touch.init(Math.min(1, N.CH / 2160));
+    N.extras.init();
     N.fx.initLights(); N.fx.initWindow(); N.fx.initTV(); N.fx.initFlasks(); N.fx.initClock();
     N.director.start();
     // la TV necesita unos segundos para "calentar" (subir las imagenes a la tarjeta grafica): se dibuja detras de la pantalla de carga
@@ -72,6 +73,7 @@
   }
 
   function step(dt) {
+    if (N.freezeLeft && N.freezeLeft(dt)) return;   // selfie: la escena se congela un momento
     N.time += dt;
     if (N.night == null || Math.floor(N.time) % 30 === 0) N.night = nightLevel();
     N.tickWaits();

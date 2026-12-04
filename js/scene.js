@@ -16,12 +16,12 @@
     deskTop: 1225, deskZ: 1520,   // los que caminan (y >= 1560) pasan por delante; los sentados quedan detras
     deskTables: [
       { x0: 6320, x1: 7120, monitors: [{ x: 6385, k: "side", dir: 1 }, { x: 6725, k: "back" }, { x: 7070, k: "front" }] },
-      { x0: 7240, x1: 7680, monitors: [{ x: 7290, k: "back" }, { x: 7635, k: "side", dir: -1 }] }
+      { x0: 7240, x1: 7680, monitors: [{ x: 7662, k: "side", dir: -1 }] }
     ],
     desksList: [
       { id: "D1", x: 6545, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33" },
       { id: "D2", x: 6895, hip: 1360, hw: 560, clip: 1225, chair: "#3a2f4a" },
-      { id: "D3", x: 7465, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33" }
+      { id: "D3", x: 7560, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33" }
     ],
     spots: {
       tv: [370, 750, 500, 300],
@@ -37,6 +37,8 @@
       shelf: [8090, 590, 740, 210],
       poster: [8920, 500, 420, 560],
       clock: [7480, 650, 140, 140],
+      issotta: [7232, 1060, 238, 180],   // adornos del escritorio de Issotta
+      advent: [7700, 600, 260, 320],    // calendario de adviento
       speaker: [7772, 978, 116, 122]   // arriba del librero chico de bioinfo
     },
     garlands: [

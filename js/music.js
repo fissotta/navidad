@@ -285,6 +285,17 @@
     }
     if (P.i >= ev.length && now > P.t0 + P.p.dur) { playing = null; gapUntil = now + N.rnd(6, 18); }
   };
+  /* melodia suelta (piano de Abraham, coro de Yasna...): "E5:.5 D#5:.5 ..." */
+  M.TUNES = {
+    elisa: { t: "Para Elisa", bpm: 66, mel: "E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E4:.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:2" },
+    alegria: { t: "Himno de la alegría", bpm: 92, mel: "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:.5 C4:2" }
+  };
+  M.playTune = function (id, inst, oct) {
+    var tu = M.TUNES[id] || M.TUNES.elisa, spb = 60 / tu.bpm, t = 0, ev = [];
+    parseMel(tu.mel).forEach(function (n) { if (n.m != null) { ev.push({ t: t * spb, inst: inst || "epiano", m: n.m + (oct || 0), d: n.d * spb, v: 1, lead: true }); if (inst !== "choir") ev.push({ t: t * spb, inst: "epiano", m: n.m + (oct || 0) - 24, d: n.d * spb, v: 0.25 }); } t += n.d; });
+    return M.play({ ev: ev, dur: t * spb + 2, title: tu.t, kind: "tune" });
+  };
+
   /* ---------- musica electronica inventada en el momento (el parlante de bioinfo) ---------- */
   M.edmOn = false;
   M.edm = function (sec) {

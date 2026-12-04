@@ -20,11 +20,11 @@
       lines: ["Este ritmo en los pies no se me quita, mi vida.", "¿Dónde está mi Celia cubana cuando la necesito?", "¡Azúcar! Hasta el medio de cultivo tiene sabor.", "Un poquito de son montuno pa' los microbios.", "Ay, qué calor, esto sí parece La Habana.", "Asere, ¿qué bolá aquí?", "¡Que Changó nos proteja del autoclave!", "Yemayá cuida las aguas… aunque estas sean ácidas.", "Oshún, dame placas sin contaminar.", "Obatalá, dame paciencia pa' el filtro de 0,22 µm.", "En Cuba diríamos que este lab tiene aché, mi vida.", "Navidad con salsa: ¿quién baila conmigo?"] },
     { id: "dilanaz", name: "Dilanaz", role: "lab", skin: "#e2b090", hair: "#2a1b14", hs: "curlyShort", tall: 0.85, earrings: "hoop", top: "#b9a9c6", necklace: true, pants: "#3c3a44",
       lines: ["Algún día tendré mi propio taller: «Dilanaz Motors».", "¿Ciencia? Nah. Pistones, empaquetaduras y aceite de motor.", "Un çay me vendría perfecto ahora.", "Esta centrífuga suena rara. Le falta una afinación.", "Torque, caballos de fuerza, cilindros… qué relajante.", "Cambiaría el filtro de 0,22 µm por un filtro de aceite.", "Esta camioneta merece un turbo. Y yo también.", "Olvídate de secuenciar, yo quiero armar un V8.", "El tráfico de Estambul me entrenó para todo.", "Algún día voy a restaurar un 4x4 clásico.", "¡İyi bayramlar! Felices fiestas en turco."] },
-    { id: "estefania", name: "Estefanía", role: "lab", skin: "#c99474", hair: "#151110", hs: "longSide", top: "#1d1d1f", jacket: "#d99a2b", pants: "#26262c",
+    { id: "estefania", name: "Estefanía", role: "lab", whisper: true, skin: "#c99474", hair: "#151110", hs: "longSide", top: "#1d1d1f", jacket: "#d99a2b", pants: "#26262c",
       lines: ["Shhh… el autoclave está escuchando.", "Si camino muy suave, nadie me va a notar.", "Nadie me escuchó llegar. Como siempre.", "Mientras más silencio, más se escucha.", "Hoy me siento un poco transparente.", "A veces veo a través de mis propias manos.", "Agua tranquila, mente tranquila.", "Me podría quedar aquí toda la tarde.", "(susurrando) Feliz Navidad…"] },
     { id: "gabriel", name: "Gabriel", role: "lab", skin: "#e8bb98", hair: "#7a5436", hs: "wavyMid", top: "#232325", pants: "#44506a",
       lines: ["¿Esta escalera? Un calentamiento.", "Crampones, piolet, polainas… estoy listo.", "Viene una ventisca. Mi clima favorito.", "Esta pendiente tiene solo 40°. Fácil.", "Dejé una cuerda de repuesto en cada cajón. Por si acaso.", "La cumbre siempre está más cerca de lo que parece. Casi.", "Frontal, guantes, termo. Listo.", "Para Navidad pedí un piolet nuevo.", "Subo el Copahue y vuelvo para la once."] },
-    { id: "gustavo", name: "Gustavo", role: "lab", skin: "#cc9676", hair: "#1f1814", hs: "short", beard: "stubble", headphones: "#e4ddd0", top: "#ba7080", pants: "#343a48",
+    { id: "gustavo", name: "Gustavo", role: "lab", speed: 1.25, skin: "#cc9676", hair: "#1f1814", hs: "short", beard: "stubble", headphones: "#e4ddd0", top: "#ba7080", pants: "#343a48",
       lines: ["¿Quieres ir al gimnasio conmigo? Tengo un pase gratis.", "¡Vamos, es rápido, queda cerca!", "Solo a caminar en la trotadora, con inclinación, nada más.", "¡Pase gratis! No tienes excusa.", "Treinta minutos con inclinación 12 y listo.", "Mañana toca pierna, ¿te sumas?", "Cada bidón es una serie de repeticiones.", "Batido de proteína después de este experimento.", "¿Veinte litros? Eso es calentamiento.", "Sentadilla pa' pipetear, de pie pa' celebrar.", "Pan de pascua = carga de carbohidratos."] },
     { id: "hector", name: "Héctor", role: "lab", skin: "#ba8264", hair: "#141010", hs: "buzz", top: "#3e4146", pants: "#2d3240",
       lines: ["Las puntas amarillas están en el segundo cajón, a la izquierda.", "El parafilm está detrás del pHmetro. Siempre ha estado ahí.", "¿El medio 9K? Refri de abajo, tercera repisa.", "La caja de guantes M está sobre el refri, al fondo.", "De Caviahue a Copahue son unos 20 km por la ruta. Yo te llevo.", "El Río Agrio nace en el volcán y baja hasta el Lago Caviahue.", "El Salto del Agrio queda pasado Caviahue, camino a Loncopué.", "Para Chanchocó se sube por la huella de la izquierda, no la de la derecha.", "Las Máquinas y Las Maquinitas: ahí están las fumarolas buenas.", "La laguna del cráter está arriba; a pie son unas horas desde las termas.", "Loncopué, Trolope, Caviahue, Copahue… me los sé todos de memoria.", "¿Perdiste algo en el lab? Pregúntame a mí.", "El sitio de muestreo está 300 m más allá del puente. Confíen.", "Sin GPS, sin mapa. Con eso basta."] },
@@ -155,6 +155,7 @@
           C.blobShape(g, [[s * 0.155, -0.31], [s * 0.05, -0.335], [s * 0.035, -0.2], [s * 0.05, 0.02], [s * 0.14, 0.02], [s * 0.16, -0.15]], d.jacket, { hi: 0.28 });
         });
       }
+      if (d.bow) { C.blobShape(g, [[-0.045, -0.35], [0, -0.33], [0.045, -0.35], [0.045, -0.31], [0, -0.33], [-0.045, -0.31]], "#1a1a1f", { prints: 0 }); }
       if (d.necklace) { g.save(); g.strokeStyle = "#d8b648"; g.lineWidth = 0.005; g.beginPath(); g.arc(0, -0.36, 0.06, 0.4, Math.PI - 0.4); g.stroke(); g.restore(); }
     } else {
       // delantal blanco abierto: se ve la ropa en la V
@@ -320,6 +321,10 @@
       g.beginPath(); g.moveTo(0, 0.03); g.lineTo(0, -0.12); g.arc(-0.03, -0.12, 0.03, 0, Math.PI, true); g.stroke();
       g.setLineDash([0.012, 0.016]); g.strokeStyle = "#d0242c"; g.stroke(); g.restore();
     });
+    P("mic", [-0.04, -0.16, 0.04, 0.05], function (g) {
+      C.rrShape(g, -0.012, -0.08, 0.024, 0.12, 0.01, "#2b2b30", { prints: 0 });
+      C.ellShape(g, 0, -0.11, 0.03, 0.035, "#9aa0a8", { prints: 0, hi: 0.5 });
+    });
     P("paper", [-0.09, -0.13, 0.09, 0.04], function (g) {
       C.rrShape(g, -0.07, -0.12, 0.14, 0.15, 0.005, "#fbfaf6", { prints: 0, hi: 0.1 });
       g.fillStyle = "#9aa0a8"; for (var i = 0; i < 8; i++) g.fillRect(-0.055, -0.1 + i * 0.016, N.rnd(0.06, 0.11), 0.005);
@@ -408,7 +413,11 @@
   N.buildPeople = function (unitPx) {
     U = unitPx;
     buildAcc(); buildProps();
-    N.PEOPLE.forEach(function (d) {
+    N.PEOPLE.forEach(buildOne);
+  };
+  N.buildPersonSprites = function (d) { buildOne(d); return d; };
+  function buildOne(d) {
+    {
       var sl = d.jacket || d.top, shoe = N.pick(["#2a2220", "#f0ede8", "#3a3a40", "#6a4a32"]);
       d.spr = {
         hairBack: C.part(-0.26, -0.4, 0.26, 0.18, U, function (g) { hairBack(g, d); }),
@@ -424,7 +433,7 @@
         headTop: C.part(-0.24, -0.45, 0.24, 0.08, U, function (g) { hairFront(g, d); extras(g, d); }),
         glasses: d.glasses ? C.part(-0.12, -0.23, 0.14, -0.1, U, function (g) { glasses(g, d); }) : null,
         torso: C.part(-0.2, -0.4, 0.2, 0.06, U, function (g) { torso(g, d, false); }),
-        badge: C.part(-0.1, -0.35, 0.1, -0.12, U, function (g) { badge(g, d); }),
+        badge: d.noBadge ? null : C.part(-0.1, -0.35, 0.1, -0.12, U, function (g) { badge(g, d); }),
         pHead: C.part(-0.18, -0.36, 0.2, 0.04, U, function (g) { pHead(g, d); }),
         pHairBack: C.part(-0.24, -0.4, 0.1, 0.18, U, function (g) { pHairBack(g, d); }),
         pHair: C.part(-0.24, -0.46, 0.2, 0.08, U, function (g) { pHair(g, d); }),
@@ -437,8 +446,8 @@
         armCoat: C.part(-0.06, -0.05, 0.06, 0.33, U, function (g) { arm(g, "#f2f0ec", d.skin); }),
         leg: C.part(-0.06, -0.05, 0.1, 0.42, U, function (g) { leg(g, d.pants, shoe); })
       };
-    });
-  };
+    }
+  }
 
   /* Altura en el mundo segun la profundidad (y de los pies) */
   N.depthH = function (y) { return 0.86 * (750 + (y - 1540)); };
@@ -473,11 +482,20 @@
     if (this.pauseT > 0) { this.pauseT -= dt; this.walking = false; }
     else if (this.path) {
       var p = this.path, dx = p.x - this.x, dy = p.y - this.y, dist = Math.sqrt(dx * dx + dy * dy);
-      var sp = this.hw * 0.30 * (p.speed || 1) * dt;
+      var sp = this.hw * 0.30 * (p.speed || 1) * (this.d.speed || 1) * (this.sprintT > 0 ? 2.6 : 1) * dt;
       if (dist <= sp) { this.x = p.x; this.y = p.y; this.path = null; this.walking = false; p.res(); }
       else { this.x += dx / dist * sp; this.y += dy / dist * sp; this.walking = true; this.face = dx >= 0 ? 1 : -1; this.phase += dt * 6.2 * (p.speed || 1); }
       if (!this.sit) { this.hw = N.depthH(this.y) * (this.d.tall || 1); }
     }
+    // manias (del juego copahue): Gustavo corre, Estefania se transparenta, Raquel bota papers, Alejandro se vuelve pollo
+    var id = this.d.id;
+    if (this.sprintT > 0) this.sprintT -= dt; if (this.ghostT > 0) this.ghostT -= dt; if (this.chickenT > 0) this.chickenT -= dt;
+    if (this.walking && !this.sit) {
+      if (id === "gustavo" && !(this.sprintT > 0) && Math.random() < dt / 9) this.sprintT = N.rnd(0.7, 1.3);
+      if (id === "estefania" && !(this.ghostT > 0) && Math.random() < dt / 12) this.ghostT = N.rnd(3, 6);
+      if (id === "raquel") { this.paperT = (this.paperT || N.rnd(1, 2)) - dt; if (this.paperT <= 0) { this.paperT = N.rnd(1.3, 2.6); if (N.extras) N.extras.dropPaper(this.x, this.y); if (N.chance(0.12)) this.say(N.pick(["¿Se me cayó otra tesis?", "Che, ¿y ese paper?", "Ya los recojo… después, che"]), 2.4); } }
+    }
+    if (id === "alejandro" && !this.sit && !(this.chickenT > 0) && this.alpha > 0.9 && Math.random() < dt / 60) { this.chickenT = 2.2; if (N.extras) N.extras.poof(this, "¡Kikirikí!"); }
     // giro: de tres cuartos al caminar, de frente al detenerse
     this.turn = N.smooth(this.turn || 0, this.walking && this.pauseT <= 0 && this.act !== "wave" ? 1 : 0, 7, dt);
     this.oy = N.smooth(this.oy || 0, this.dodge || 0, 3, dt);
@@ -495,6 +513,8 @@
       var s = Math.sin(this.phase);
       legA = s * 0.38; L = -s * 0.36; R = s * 0.36; bob = -Math.abs(Math.cos(this.phase)) * 0.012; tilt = s * 0.03;
       if (this.prop && this.propBoth) { L = -0.55; R = -0.55; }
+      if (this.ballet && !this.prop) { L = 2.6 + s * 0.12; R = 2.6 - s * 0.12; bob = -Math.abs(s) * 0.03; }
+      if (this.sprintT > 0) { L = -s * 0.9; R = s * 0.9; }
       else if (this.prop) R = -0.45 + s * 0.05;
     } else {
       var br = Math.sin(t * 1.7) * 0.004;   // respira
@@ -514,6 +534,7 @@
       else if (a === "point") { R = 1.6; tilt = 0.05; }
       else if (a === "hold") { R = -0.45; if (this.propBoth) L = -0.55; }
       else if (a === "facepalm") { R = -2.6; tilt = 0.15; }
+      else if (a === "seal") { L = -0.9 + Math.sin(t * 22) * 0.35; R = -0.9 + Math.sin(t * 22 + 1) * 0.35; tilt = Math.sin(t * 11) * 0.05; }
       else if (a === "jump") { jump = Math.abs(Math.sin(t * 7)) * 0.08; L = 2.4; R = 2.4; }
       else if (this.prop) { R = -0.45; if (this.propBoth) L = -0.55; }
       if (this.sing > 0) { tilt = Math.sin(t * 2) * 0.07; }
@@ -530,8 +551,9 @@
     var t = this.turn || 0, side = t > 0.5, f = Math.max(0.3, Math.abs(Math.cos(Math.PI * t)));   // giro: se angosta a la mitad y cambia de vista
     var Y = this.y + (this.oy || 0);
     g.save();
-    g.globalAlpha *= this.alpha;
+    g.globalAlpha *= this.alpha * (this.ghostT > 0 ? 0.45 + 0.1 * Math.sin(N.time * 3) : 1);
     if (!this.sit) C.floorShadow(g, this.x, Y, H * 0.42, 0.9);
+    if (this.chickenT > 0 && N.CHARS && N.CHARS.pollo) { C.draw(g, N.CHARS.pollo.body, this.x, Y - Math.abs(Math.sin(N.time * 9)) * H * 0.02, 0, H * 0.42, this.face < 0); g.restore(); return; }
     if (this.desk) { g.beginPath(); g.rect(this.x - H, this.y - H * 1.5, H * 2, this.desk.clip - (this.y - H * 1.5)); g.clip(); }
     g.translate(this.x, Y - this.jump * H);
     if (this.face < 0) g.scale(-1, 1);
@@ -666,6 +688,7 @@
   /* --- acciones para los guiones de eventos (devuelven promesas) --- */
   Person.prototype.walkTo = function (x, y, speed) {
     var self = this;
+    if (this.d.id === "sofi") this.ballet = N.chance(0.4);
     if (this.path) this.path.res();
     return new Promise(function (res) { self.path = { x: x, y: y == null ? self.y : y, speed: speed || 1, res: res }; });
   };
@@ -706,7 +729,7 @@
         if (sp[0] < -40 || sp[0] > N.CW + 40) return;   // fuera de cuadro: no se muestra
         var F = N.UI, fs = Math.round(26 * F), pad = 14 * F;
         g.save(); g.globalAlpha = a * 0.96;
-        g.font = "600 " + fs + "px 'Trebuchet MS', 'Segoe UI', sans-serif";
+        g.font = (who.d && who.d.whisper ? "italic 500 " : "600 ") + fs + "px 'Trebuchet MS', 'Segoe UI', sans-serif";
         if (!this.lines || this.linesF !== F) { this.lines = wrap(g, this.text, 420 * F); this.linesF = F; }
         var lines = this.lines, w = 0;
         lines.forEach(function (l) { w = Math.max(w, g.measureText(l).width); });
