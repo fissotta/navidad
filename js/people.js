@@ -18,11 +18,11 @@
       lines: ["Me siento medio… emplumado.", "Por favor, que no me pase lo del pollo delante de la profe.", "¿Por qué me dan ganas de picotear el mesón?", "Kikirikí… no. No. Concéntrate.", "Juraría que acabo de poner algo.", "Plumas en el delantal otra vez…", "¿Es normal tenerle miedo a los zorros?", "Debería hacerme un examen. De… pollo.", "Bandurrias… siento una conexión extraña con ellas.", "Este año para Navidad: nada de pavo, por favor.", "¡Cóndor, hermano! ¡Llévame contigo!"] },
     { id: "celia", name: "Celia", role: "lab", skin: "#c28b69", hair: "#1d1512", hs: "long", top: "#8f8f94", necklace: true, pants: "#30333d",
       lines: ["Este ritmo en los pies no se me quita, mi vida.", "¿Dónde está mi Celia cubana cuando la necesito?", "¡Azúcar! Hasta el medio de cultivo tiene sabor.", "Un poquito de son montuno pa' los microbios.", "Ay, qué calor, esto sí parece La Habana.", "Asere, ¿qué bolá aquí?", "¡Que Changó nos proteja del autoclave!", "Yemayá cuida las aguas… aunque estas sean ácidas.", "Oshún, dame placas sin contaminar.", "Obatalá, dame paciencia pa' el filtro de 0,22 µm.", "En Cuba diríamos que este lab tiene aché, mi vida.", "Navidad con salsa: ¿quién baila conmigo?"] },
-    { id: "dilanaz", name: "Dilanaz", role: "lab", skin: "#e2b090", hair: "#3a271d", hs: "curlyShort", earrings: "hoop", top: "#b9a9c6", necklace: true, pants: "#3c3a44",
+    { id: "dilanaz", name: "Dilanaz", role: "lab", skin: "#e2b090", hair: "#2a1b14", hs: "curlyShort", tall: 0.85, earrings: "hoop", top: "#b9a9c6", necklace: true, pants: "#3c3a44",
       lines: ["Algún día tendré mi propio taller: «Dilanaz Motors».", "¿Ciencia? Nah. Pistones, empaquetaduras y aceite de motor.", "Un çay me vendría perfecto ahora.", "Esta centrífuga suena rara. Le falta una afinación.", "Torque, caballos de fuerza, cilindros… qué relajante.", "Cambiaría el filtro de 0,22 µm por un filtro de aceite.", "Esta camioneta merece un turbo. Y yo también.", "Olvídate de secuenciar, yo quiero armar un V8.", "El tráfico de Estambul me entrenó para todo.", "Algún día voy a restaurar un 4x4 clásico.", "¡İyi bayramlar! Felices fiestas en turco."] },
     { id: "estefania", name: "Estefanía", role: "lab", skin: "#c99474", hair: "#151110", hs: "longSide", top: "#1d1d1f", jacket: "#d99a2b", pants: "#26262c",
       lines: ["Shhh… el autoclave está escuchando.", "Si camino muy suave, nadie me va a notar.", "Nadie me escuchó llegar. Como siempre.", "Mientras más silencio, más se escucha.", "Hoy me siento un poco transparente.", "A veces veo a través de mis propias manos.", "Agua tranquila, mente tranquila.", "Me podría quedar aquí toda la tarde.", "(susurrando) Feliz Navidad…"] },
-    { id: "gabriel", name: "Gabriel", role: "lab", skin: "#e8bb98", hair: "#4c3424", hs: "wavyMid", top: "#232325", pants: "#44506a",
+    { id: "gabriel", name: "Gabriel", role: "lab", skin: "#e8bb98", hair: "#7a5436", hs: "wavyMid", top: "#232325", pants: "#44506a",
       lines: ["¿Esta escalera? Un calentamiento.", "Crampones, piolet, polainas… estoy listo.", "Viene una ventisca. Mi clima favorito.", "Esta pendiente tiene solo 40°. Fácil.", "Dejé una cuerda de repuesto en cada cajón. Por si acaso.", "La cumbre siempre está más cerca de lo que parece. Casi.", "Frontal, guantes, termo. Listo.", "Para Navidad pedí un piolet nuevo.", "Subo el Copahue y vuelvo para la once."] },
     { id: "gustavo", name: "Gustavo", role: "lab", skin: "#cc9676", hair: "#1f1814", hs: "short", beard: "stubble", headphones: "#e4ddd0", top: "#ba7080", pants: "#343a48",
       lines: ["¿Quieres ir al gimnasio conmigo? Tengo un pase gratis.", "¡Vamos, es rápido, queda cerca!", "Solo a caminar en la trotadora, con inclinación, nada más.", "¡Pase gratis! No tienes excusa.", "Treinta minutos con inclinación 12 y listo.", "Mañana toca pierna, ¿te sumas?", "Cada bidón es una serie de repeticiones.", "Batido de proteína después de este experimento.", "¿Veinte litros? Eso es calentamiento.", "Sentadilla pa' pipetear, de pie pa' celebrar.", "Pan de pascua = carga de carbohidratos."] },
@@ -70,15 +70,20 @@
       C.blobShape(g, [[-0.15, -0.02], [-0.16, -0.2], [-0.1, top - 0.03], [0.0, top - 0.045], [0.1, top - 0.03], [0.16, -0.2], [0.15, -0.02], [0.115, -0.08], [0.11, -0.2], [0.02, -0.255], [-0.02, -0.255], [-0.11, -0.2], [-0.115, -0.08]], c, { hi: 0.22, prints: 0 });
     } else if (hs === "longSide") {
       C.blobShape(g, [[-0.15, -0.02], [-0.16, -0.2], [-0.1, top - 0.03], [0.02, top - 0.045], [0.12, top - 0.02], [0.16, -0.2], [0.15, -0.02], [0.118, -0.1], [0.1, -0.17], [0.02, -0.2], [-0.07, -0.235], [-0.115, -0.15]], c, { hi: 0.22, prints: 0 });
-    } else if (hs === "curlyShort" || hs === "curlyLong" || hs === "wavyMid") {
-      var r = hs === "wavyMid" ? 0.05 : 0.045, pts = [];
+    } else if (hs === "wavyMid") {   // ondulado, con un mechon que cae hacia un lado de la frente
+      C.blobShape(g, [[-0.145, -0.12], [-0.158, -0.24], [-0.115, -0.325], [-0.02, -0.36], [0.085, -0.35], [0.152, -0.295], [0.162, -0.2], [0.143, -0.12], [0.124, -0.2], [0.09, -0.24], [0.06, -0.205], [0.0, -0.2], [-0.05, -0.235], [-0.11, -0.215]], c, { hi: 0.25, prints: 0 });
+      g.save(); g.strokeStyle = N.shade(c, 0.22); g.lineWidth = 0.007; g.lineCap = "round";
+      [[-0.1, -0.3, -0.02, -0.33, 0.05, -0.29], [-0.04, -0.25, 0.04, -0.3, 0.12, -0.26], [-0.13, -0.24, -0.08, -0.28, -0.02, -0.26]].forEach(function (q) { g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[2], q[3], q[4], q[5]); g.stroke(); });
+      g.restore();
+    } else if (hs === "curlyShort" || hs === "curlyLong") {
+      var r = 0.045, pts = [];
       var n = 13;
       for (var i = 0; i < n; i++) {
         var a = Math.PI * (1.02 + 0.96 * i / (n - 1));
         pts.push([Math.cos(a) * (HR + 0.01), HEAD_Y + Math.sin(a) * (HRY + 0.02), 1 + 0.25 * Math.sin(i * 2.3)]);
       }
       pts.push([-0.05, -0.25, 1.1], [0.04, -0.255, 1.0], [0.0, -0.28, 1.2], [-0.09, -0.27, 1], [0.09, -0.27, 1]);
-      if (hs !== "wavyMid") pts.push([-0.15, -0.12, 0.9], [0.15, -0.12, 0.9]);
+      pts.push([-0.15, -0.12, 0.9], [0.15, -0.12, 0.9]);
       C.blobShape(g, [[-0.14, -0.16], [-0.13, -0.27], [0, top - 0.04], [0.13, -0.27], [0.14, -0.16], [0, -0.24]], c, { hi: 0.15, prints: 0 });
       bumps(g, pts, r, c);
     }
@@ -326,6 +331,76 @@
   }
 
   /* ---------- armado por persona ---------- */
+
+  /* ---------- vista de perfil (mirando a la derecha, +x) para cuando caminan ---------- */
+  function pHead(g, d) {
+    C.ellShape(g, -0.02, -0.14, 0.03, 0.04, N.shade(d.skin, -0.08), { prints: 0 });   // oreja
+    C.ellShape(g, 0.01, HEAD_Y, 0.128, HRY, d.skin, { hi: 0.36, sh: 0.25 });
+    C.ellShape(g, 0.128, -0.125, 0.03, 0.027, N.shade(d.skin, -0.03), { prints: 0, rim: 0.3, hi: 0.5 });   // nariz
+    g.save(); g.globalAlpha = 0.22; g.fillStyle = "#e06a5a"; g.beginPath(); g.ellipse(0.065, -0.1, 0.03, 0.02, 0, 0, 7); g.fill(); g.restore();
+    g.save(); g.strokeStyle = N.shade(d.hair, 0.05); g.lineWidth = 0.014; g.beginPath(); g.moveTo(0.05, -0.207); g.quadraticCurveTo(0.075, -0.222, 0.105, -0.208); g.stroke(); g.restore();
+  }
+  function pHairBack(g, d) {
+    var c = d.hair, hs = d.hs;
+    if (hs === "long" || hs === "longSide" || hs === "longWavy") C.blobShape(g, [[-0.02, -0.3], [-0.12, -0.26], [-0.16, -0.12], [-0.17, 0.02], [-0.15, 0.12], [-0.05, 0.1], [-0.03, -0.05]], c, { hi: 0.15 });
+    else if (hs === "wavyBob") C.blobShape(g, [[-0.02, -0.3], [-0.12, -0.26], [-0.16, -0.12], [-0.15, -0.0], [-0.05, -0.02], [-0.03, -0.1]], c, { hi: 0.15 });
+    else if (hs === "curlyLong") { C.blobShape(g, [[-0.02, -0.3], [-0.14, -0.25], [-0.19, -0.1], [-0.19, 0.08], [-0.05, 0.1], [-0.04, -0.05]], c, { hi: 0.12 });
+      [[-0.17, -0.2], [-0.19, -0.08], [-0.18, 0.04], [-0.12, 0.09], [-0.15, -0.14], [-0.1, 0.02]].forEach(function (q) { C.ellShape(g, q[0], q[1], 0.045, 0.045, N.shade(c, 0.08), { prints: 0, edge: false }); }); }
+  }
+  function pHair(g, d) {
+    var c = d.hair, hs = d.hs;
+    if (hs === "swept") {
+      C.blobShape(g, [[0.12, -0.25], [0.15, -0.31], [0.13, -0.37], [0.05, -0.4], [-0.05, -0.37], [-0.12, -0.3], [-0.135, -0.2], [-0.12, -0.1], [-0.07, -0.12], [-0.05, -0.19], [0.03, -0.25]], c, { hi: 0.22, prints: 0 });
+      g.save(); g.strokeStyle = N.shade(c, 0.25); g.lineWidth = 0.006; [[-0.08, -0.3, 0.03, -0.38, 0.13, -0.33], [-0.09, -0.25, 0.0, -0.34, 0.12, -0.3]].forEach(function (q) { g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[2], q[3], q[4], q[5]); g.stroke(); }); g.restore();
+    } else if (hs === "short" || hs === "buzz") {
+      var th = hs === "buzz" ? 0.02 : 0.045;
+      C.blobShape(g, [[0.1, -0.235], [0.09, -0.29], [0.0, -0.305 - th], [-0.1, -0.28 - th * 0.5], [-0.135, -0.2], [-0.125, -0.1], [-0.07, -0.12], [-0.05, -0.19], [0.03, -0.245]], c, { hi: 0.2, prints: 0 });
+    } else if (hs === "wavyMid") {
+      C.blobShape(g, [[0.125, -0.2], [0.14, -0.27], [0.07, -0.345], [-0.04, -0.365], [-0.13, -0.31], [-0.155, -0.2], [-0.14, -0.08], [-0.07, -0.1], [-0.05, -0.18], [0.04, -0.215], [0.09, -0.19]], c, { hi: 0.25, prints: 0 });
+      g.save(); g.strokeStyle = N.shade(c, 0.22); g.lineWidth = 0.007; [[-0.1, -0.3, 0.0, -0.35, 0.1, -0.3], [-0.12, -0.22, -0.04, -0.3, 0.07, -0.26]].forEach(function (q) { g.beginPath(); g.moveTo(q[0], q[1]); g.quadraticCurveTo(q[2], q[3], q[4], q[5]); g.stroke(); }); g.restore();
+    } else if (hs === "curlyShort" || hs === "curlyLong") {
+      C.blobShape(g, [[0.1, -0.24], [0.06, -0.31], [-0.04, -0.32], [-0.13, -0.25], [-0.14, -0.12], [-0.07, -0.12], [-0.04, -0.2]], c, { hi: 0.15, prints: 0 });
+      var r = 0.045;
+      [[0.09, -0.27], [0.04, -0.32], [-0.03, -0.34], [-0.1, -0.3], [-0.14, -0.22], [-0.15, -0.14], [0.0, -0.28], [-0.08, -0.24]].forEach(function (q, i) { C.ellShape(g, q[0], q[1], r * (1 + 0.2 * Math.sin(i * 2.1)), r * (1 + 0.2 * Math.sin(i * 2.1)), c, { prints: 0, rim: 0.2, edge: false }); });
+    } else {   // pelo largo: flequillo/partidura y caida por delante de la oreja hacia atras
+      C.blobShape(g, [[0.11, -0.23], [0.1, -0.3], [0.0, -0.335], [-0.1, -0.3], [-0.14, -0.2], [-0.12, -0.05], [-0.06, -0.06], [-0.05, -0.18], [0.02, -0.25]], c, { hi: 0.2, prints: 0 });
+      if (hs === "longSide") C.blobShape(g, [[0.12, -0.24], [0.06, -0.3], [-0.02, -0.28], [0.04, -0.22]], c, { prints: 0 });
+    }
+    if (d.headphones) {
+      g.save(); g.strokeStyle = d.headphones; g.lineWidth = 0.028; g.beginPath(); g.arc(-0.01, -0.15, 0.17, Math.PI * 1.15, Math.PI * 1.75); g.stroke(); g.restore();
+      C.ellShape(g, -0.02, -0.14, 0.045, 0.06, d.headphones, { prints: 0, rim: 0.25 });
+    }
+    if (d.earrings) {
+      if (d.earrings === "hoop") { g.save(); g.strokeStyle = "#d4a93a"; g.lineWidth = 0.008; g.beginPath(); g.arc(-0.02, -0.07, 0.025, 0, 7); g.stroke(); g.restore(); }
+      else C.ellShape(g, -0.02, -0.075, 0.012, d.earrings === "drop" ? 0.024 : 0.01, d.earrings === "drop" ? "#c9c9cf" : "#e8d8a0", { prints: 0 });
+    }
+  }
+  function pBeard(g, d) {
+    if (d.beard === "full") C.blobShape(g, [[-0.01, -0.17], [-0.02, -0.08], [0.03, 0.0], [0.1, 0.035], [0.14, 0.0], [0.14, -0.07], [0.1, -0.09], [0.06, -0.1], [0.03, -0.14]], d.hair, { hi: 0.15, prints: 0 });
+    else if (d.beard === "short") C.blobShape(g, [[-0.01, -0.16], [-0.01, -0.08], [0.04, -0.02], [0.1, 0.0], [0.13, -0.03], [0.12, -0.07], [0.07, -0.09], [0.03, -0.13]], d.hair, { hi: 0.15, prints: 0 });
+    else if (d.beard === "stubble") { g.save(); g.globalAlpha = 0.22; g.fillStyle = d.hair; g.beginPath(); g.ellipse(0.06, -0.06, 0.07, 0.06, 0, 0, 7); g.fill(); g.restore(); }
+  }
+  function pGlasses(g, d) {
+    g.save();
+    if (d.glasses === "round") { g.strokeStyle = "#2b2321"; g.lineWidth = 0.011; g.beginPath(); g.ellipse(0.09, -0.165, 0.028, 0.04, 0, 0, 7); g.stroke(); }
+    else { g.strokeStyle = "rgba(236,222,222,0.95)"; g.lineWidth = 0.012; g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); C.rrect(0.06, -0.2, 0.055, 0.07, 0.015)(g); g.fill(); g.stroke(); }
+    g.beginPath(); g.moveTo(0.062, -0.175); g.lineTo(-0.02, -0.165); g.stroke();
+    g.restore();
+  }
+  function pTorso(g, d, coat) {
+    C.rrShape(g, -0.04, -0.37, 0.08, 0.07, 0.03, N.shade(d.skin, -0.08), { prints: 0 });
+    var body = [[-0.09, -0.31], [0.0, -0.335], [0.09, -0.3], [0.11, -0.15], [0.09, 0.02], [-0.09, 0.02], [-0.105, -0.15]];
+    if (!coat) {
+      C.blobShape(g, body, d.jacket || d.top, { hi: 0.25 });
+      if (d.jacket) C.blobShape(g, [[0.03, -0.33], [0.09, -0.3], [0.11, -0.15], [0.09, 0.02], [0.05, 0.02], [0.06, -0.2]], d.top, { prints: 0 });
+      if (d.stripes && !d.jacket) { g.save(); g.beginPath(); C.blob(body)(g); g.clip(); g.strokeStyle = N.rgba(N.hex2rgb(d.stripes), 0.55); g.lineWidth = 0.008; for (var x = -0.12; x < 0.13; x += 0.028) { g.beginPath(); g.moveTo(x, -0.34); g.lineTo(x, 0.03); g.stroke(); } g.restore(); }
+    } else {
+      C.blobShape(g, [[-0.095, -0.31], [0.0, -0.335], [0.095, -0.3], [0.115, -0.12], [0.12, 0.15], [-0.11, 0.15], [-0.11, -0.12]], "#f4f2ee", { hi: 0.2, sh: 0.22 });
+      C.blobShape(g, [[0.03, -0.335], [0.085, -0.31], [0.07, -0.2]], d.top, { prints: 0 });
+      g.save(); g.strokeStyle = "rgba(120,115,110,0.45)"; g.lineWidth = 0.006; g.beginPath(); g.moveTo(0.07, -0.2); g.lineTo(0.1, 0.15); g.stroke(); g.strokeRect(-0.02, -0.08, 0.06, 0.06); g.restore();
+    }
+  }
+
   N.buildPeople = function (unitPx) {
     U = unitPx;
     buildAcc(); buildProps();
@@ -346,6 +421,13 @@
         glasses: d.glasses ? C.part(-0.12, -0.23, 0.14, -0.1, U, function (g) { glasses(g, d); }) : null,
         torso: C.part(-0.2, -0.4, 0.2, 0.06, U, function (g) { torso(g, d, false); }),
         badge: C.part(-0.1, -0.35, 0.1, -0.12, U, function (g) { badge(g, d); }),
+        pHead: C.part(-0.18, -0.36, 0.2, 0.04, U, function (g) { pHead(g, d); }),
+        pHairBack: C.part(-0.24, -0.4, 0.1, 0.18, U, function (g) { pHairBack(g, d); }),
+        pHair: C.part(-0.24, -0.46, 0.2, 0.08, U, function (g) { pHair(g, d); }),
+        pBeard: d.beard ? C.part(-0.06, -0.2, 0.18, 0.08, U, function (g) { pBeard(g, d); }) : null,
+        pGlasses: d.glasses ? C.part(-0.05, -0.23, 0.15, -0.1, U, function (g) { pGlasses(g, d); }) : null,
+        pTorso: C.part(-0.15, -0.4, 0.15, 0.06, U, function (g) { pTorso(g, d, false); }),
+        pTorsoCoat: C.part(-0.15, -0.4, 0.15, 0.2, U, function (g) { pTorso(g, d, true); }),
         torsoCoat: C.part(-0.2, -0.4, 0.2, 0.2, U, function (g) { torso(g, d, true); }),
         arm: C.part(-0.06, -0.05, 0.06, 0.33, U, function (g) { arm(g, sl, d.skin); }),
         armCoat: C.part(-0.06, -0.05, 0.06, 0.33, U, function (g) { arm(g, "#f2f0ec", d.skin); }),
@@ -361,7 +443,7 @@
   function Person(def, x, y, o) {
     o = o || {};
     this.d = def; this.x = x; this.y = y; this.z = y;
-    this.hw = o.hw || N.depthH(y);
+    this.hw = o.hw || N.depthH(y) * (def.tall || 1);
     this.face = o.face || 1;
     this.alpha = o.alpha != null ? o.alpha : 1; this.targetAlpha = 1;
     this.coat = o.coat != null ? o.coat : def.role === "lab";   // delantal: todos los de meson; bioinfo y la PI no
@@ -390,10 +472,10 @@
       var sp = this.hw * 0.30 * (p.speed || 1) * dt;
       if (dist <= sp) { this.x = p.x; this.y = p.y; this.path = null; this.walking = false; p.res(); }
       else { this.x += dx / dist * sp; this.y += dy / dist * sp; this.walking = true; this.face = dx >= 0 ? 1 : -1; this.phase += dt * 6.2 * (p.speed || 1); }
-      if (!this.sit) { this.hw = N.depthH(this.y); }
+      if (!this.sit) { this.hw = N.depthH(this.y) * (this.d.tall || 1); }
     }
     // giro: de tres cuartos al caminar, de frente al detenerse
-    this.turn = N.smooth(this.turn || 0, this.walking && this.pauseT <= 0 ? 1 : 0, 5, dt);
+    this.turn = N.smooth(this.turn || 0, this.walking && this.pauseT <= 0 && this.act !== "wave" ? 1 : 0, 7, dt);
     this.oy = N.smooth(this.oy || 0, this.dodge || 0, 3, dt);
     if (this.path && !this.sit) this.avoid(dt);
     this.z = this.desk ? N.LAB.deskZ - 10 : this.y + (this.oy || 0);
@@ -441,52 +523,84 @@
   Person.prototype.draw = function (g) {
     var d = this.d, S = d.spr, H = this.hw;
     if (this.alpha < 0.01) return;
+    var t = this.turn || 0, side = t > 0.5, f = Math.max(0.3, Math.abs(Math.cos(Math.PI * t)));   // giro: se angosta a la mitad y cambia de vista
+    var Y = this.y + (this.oy || 0);
     g.save();
     g.globalAlpha *= this.alpha;
-    var Y = this.y + (this.oy || 0), t = this.turn || 0, dsh = 0.045 * H * t;
     if (!this.sit) C.floorShadow(g, this.x, Y, H * 0.42, 0.9);
     if (this.desk) { g.beginPath(); g.rect(this.x - H, this.y - H * 1.5, H * 2, this.desk.clip - (this.y - H * 1.5)); g.clip(); }
     g.translate(this.x, Y - this.jump * H);
     if (this.face < 0) g.scale(-1, 1);
-    var hipY = (-0.40 + this.bob) * H;
-    var lean = this.lean, lx = 0.055 * (1 - 0.45 * t), ax = 0.135 * (1 - 0.4 * t), bodyS = 1 - 0.18 * t;
-    // piernas (de perfil al caminar)
-    if (!this.sit) {
-      C.draw(g, S.leg, -lx * H, hipY, this.legA, H);
-      C.draw(g, S.leg, lx * H, hipY, -this.legA, H);
-    }
-    // torso y cabeza (inclinacion desde la cadera)
-    g.save(); g.translate(0, hipY); g.rotate(lean);
-    var arm = this.coat ? S.armCoat : S.arm;
-    var headX = 0, headY = -0.33 * H;
-    g.save(); g.translate(headX - dsh * 0.9, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
-    C.draw(g, arm, -ax * H, -0.3 * H, this.armL, H);   // brazo de atras
-    g.save(); g.scale(bodyS, 1); C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H); if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H); g.restore();
-    g.save(); g.translate(dsh * 0.4, 0); g.scale(bodyS, 1); C.draw(g, S.badge, 0, 0, 0, H, this.face < 0); g.restore();   // el nombre siempre al derecho
-    // cabeza (al caminar se gira de tres cuartos hacia donde va)
-    g.save(); g.translate(headX, headY); g.rotate(this.tilt); g.scale(1.1, 1.1);
-    // toda la cara gira junta: misma escala para cabeza, barba y pelo; los rasgos se corren hacia adelante
-    g.scale(1 - 0.1 * t, 1);
-    C.draw(g, S.head, 0, 0, 0, H);
-    if (S.beard) C.draw(g, S.beard, dsh * 0.25, 0, 0, H);
-    this.drawFace(g, H, dsh, t);
-    g.save(); g.translate(dsh, 0); g.scale(1 - 0.25 * t, 1); C.draw(g, S.brows, 0, 0, 0, H); g.restore();
-    C.draw(g, S.nose, dsh * 1.1, 0, 0, H);
-    g.save(); g.translate(dsh * 0.55, 0); this.drawMouth(g, H); g.restore();
-    g.save(); g.translate(dsh * 0.5, 0); g.scale(1 - 0.12 * t, 1); C.draw(g, S.headTop, 0, 0, 0, H); g.restore();
-    if (S.glasses) { g.save(); g.translate(dsh * 0.95, 0); g.scale(1 - 0.22 * t, 1); C.draw(g, S.glasses, 0, 0, 0, H); g.restore(); }
-    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], dsh * 0.1, 0, 0, H);
+    g.scale(f, 1);
+    if (side) this.drawSide(g, H, S); else this.drawFront(g, H, S);
     g.restore();
-    // brazo de adelante + objeto en la mano
+  };
+  Person.prototype.drawFront = function (g, H, S) {
+    var hipY = (-0.40 + this.bob) * H, ax = 0.135;
+    if (!this.sit) { C.draw(g, S.leg, -0.055 * H, hipY, this.legA, H); C.draw(g, S.leg, 0.055 * H, hipY, -this.legA, H); }
+    g.save(); g.translate(0, hipY); g.rotate(this.lean);
+    var arm = this.coat ? S.armCoat : S.arm, headY = -0.33 * H;
+    g.save(); g.translate(0, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
+    C.draw(g, arm, -ax * H, -0.3 * H, this.armL, H);
+    C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H);
+    if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H);
+    C.draw(g, S.badge, 0, 0, 0, H, this.face < 0);   // el nombre siempre al derecho
+    g.save(); g.translate(0, headY); g.rotate(this.tilt); g.scale(1.1, 1.1);
+    C.draw(g, S.head, 0, 0, 0, H);
+    if (S.beard) C.draw(g, S.beard, 0, 0, 0, H);
+    this.drawFace(g, H, 0, 0);
+    C.draw(g, S.brows, 0, 0, 0, H);
+    C.draw(g, S.nose, 0, 0, 0, H);
+    this.drawMouth(g, H);
+    C.draw(g, S.headTop, 0, 0, 0, H);
+    if (S.glasses) C.draw(g, S.glasses, 0, 0, 0, H);
+    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], 0, 0, 0, H);
+    g.restore();
     var ra = -this.armR;
     C.draw(g, arm, ax * H, -0.3 * H, ra, H);
-    if (this.prop && PROPS[this.prop]) {
-      var hx = ax * H - Math.sin(ra) * 0.28 * H, hy = -0.3 * H + Math.cos(ra) * 0.28 * H;
-      if (this.propBoth) { hx = dsh * 0.5; hy = -0.13 * H; }
-      C.draw(g, PROPS[this.prop], hx, hy, this.propRot || 0, H);
-    }
+    this.drawProp(g, H, ax * H - Math.sin(ra) * 0.28 * H, -0.3 * H + Math.cos(ra) * 0.28 * H, 0);
     g.restore();
+  };
+  Person.prototype.drawSide = function (g, H, S) {
+    var hipY = (-0.40 + this.bob) * H;
+    var arm = this.coat ? S.armCoat : S.arm, headY = -0.33 * H;
+    // brazo y pierna de atras (un poco mas oscuros)
+    g.save(); g.globalAlpha *= 0.85;
+    if (!this.sit) C.draw(g, S.leg, -0.01 * H, hipY, -this.legA, H);
+    g.save(); g.translate(0, hipY); g.rotate(this.lean); C.draw(g, arm, -0.005 * H, -0.3 * H, -this.armL, H); g.restore();
     g.restore();
+    if (!this.sit) C.draw(g, S.leg, 0.01 * H, hipY, this.legA, H);
+    g.save(); g.translate(0, hipY); g.rotate(this.lean);
+    g.save(); g.translate(0, headY); g.rotate(this.tilt * 0.5); g.scale(1.1, 1.1); C.draw(g, S.pHairBack, 0, 0, 0, H); g.restore();
+    C.draw(g, this.coat ? S.pTorsoCoat : S.pTorso, 0, 0, 0, H);
+    if (this.scarf) C.draw(g, ACC.scarf, 0.02 * H, 0, 0, H);
+    g.save(); g.translate(0.035 * H, 0); g.scale(0.55, 1); C.draw(g, S.badge, 0, 0, 0, H, this.face < 0); g.restore();
+    g.save(); g.translate(0, headY); g.rotate(this.tilt * 0.5); g.scale(1.1, 1.1);
+    C.draw(g, S.pHead, 0, 0, 0, H);
+    if (S.pBeard) C.draw(g, S.pBeard, 0, 0, 0, H);
+    // ojo de perfil
+    var ex = 0.078 * H, ey = -0.165 * H;
+    if (this.blink > 0 || this.act === "sleep") { g.strokeStyle = "#2a1c1a"; g.lineWidth = 0.008 * H; g.beginPath(); g.arc(ex, ey - 0.004 * H, 0.014 * H, 0.25, Math.PI - 0.25); g.stroke(); }
+    else { g.fillStyle = "#2a1c1a"; g.beginPath(); g.ellipse(ex, ey + 0.004 * H, 0.013 * H, 0.022 * H, 0, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); g.arc(ex + 0.004 * H, ey - 0.003 * H, 0.005 * H, 0, 7); g.fill(); }
+    // boca de perfil
+    var mx = 0.095 * H, my = -0.075 * H;
+    if (this.mouth > 0.08) { g.fillStyle = "#5a1e1e"; g.beginPath(); g.ellipse(mx, my, 0.016 * H, (0.006 + 0.018 * this.mouth) * H, 0, 0, 7); g.fill(); }
+    else { g.strokeStyle = this.d.lips || "#6a2a22"; g.lineWidth = (this.d.lips ? 0.011 : 0.008) * H; g.beginPath(); g.arc(mx - 0.01 * H, my - 0.014 * H, 0.02 * H, 0.4, 1.3); g.stroke(); }
+    C.draw(g, S.pHair, 0, 0, 0, H);
+    if (S.pGlasses) C.draw(g, S.pGlasses, 0, 0, 0, H);
+    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], -0.01 * H, 0, 0, H);
+    g.restore();
+    // brazo de adelante
+    var ra = -this.armR;
+    C.draw(g, arm, 0.005 * H, -0.3 * H, ra, H);
+    this.drawProp(g, H, 0.005 * H - Math.sin(ra) * 0.28 * H, -0.3 * H + Math.cos(ra) * 0.28 * H, 0.06 * H);
+    g.restore();
+    if (this.act === "sleep" && N.time % 3 < 0.05) N.fx && N.fx.zzz(this.x + this.face * 0.1 * H, this.y - H * 1.05);
+  };
+  Person.prototype.drawProp = function (g, H, hx, hy, bothX) {
+    if (!this.prop || !PROPS[this.prop]) return;
+    if (this.propBoth) { hx = bothX; hy = -0.13 * H; }
+    C.draw(g, PROPS[this.prop], hx, hy, this.propRot || 0, H);
   };
   /* cuando dos caminan en sentido contrario por el mismo pasillo: uno se corre (y muy de vez en cuando chocan) */
   Person.prototype.avoid = function (dt) {
