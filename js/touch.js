@@ -119,6 +119,14 @@
     return true;
   };
   function shatter(x, y, liq, prop) {
+    if (prop === "paper") {
+      N.music.sfx("thud");
+      for (var q = 0; q < 10; q++) FX().add({ type: "smoke", x: x + N.rnd(-40, 40), y: y - 10, vx: N.rnd(-60, 60), vy: -N.rnd(10, 40), s: N.rnd(10, 18), life: 1.2, a: 0.5, c: "rgba(220,205,180,0.5)" });
+      var tb = N.time;
+      N.add({ x: x, z: y - 40, draw: function (g) { var k = N.time - tb; if (k > 20) { this.dead = true; return; } g.save(); g.globalAlpha = Math.min(1, (20 - k) / 2); N.clay.draw(g, N.PROPS.paper, x, y - 8, 1.4, 600); g.restore(); } });
+      setTimeout(function () { say(x, y - 500, N.pick(["¡Plaf! Se cayó el Durbin", "Ese libro pesa más que un genoma", "Nadie lo leía igual…", "¡Justo en el capítulo de HMM!"]), 3); }, 300);
+      return;
+    }
     N.music.sfx(prop === "pipette" ? "thud" : "crash");
     for (var i = 0; i < 16; i++) FX().add({ type: "confetti", x: x + N.rnd(-20, 20), y: y - 10, vx: N.rnd(-260, 260), vy: -N.rnd(150, 420), g: 1500, s: N.rnd(4, 9), rot: N.rnd(0, 6), vr: N.rnd(-12, 12), ph: N.rnd(0, 6), life: N.rnd(0.6, 1.1), c: N.pick(["#e8f6ff", "#cfe9f7", "#ffffff"]), top: true });
     for (i = 0; i < 10; i++) FX().add({ type: "bubble", x: x + N.rnd(-30, 30), y: y - 5, vx: N.rnd(-150, 150), vy: -N.rnd(80, 260), g: 1200, s: N.rnd(3, 7), ph: 0, life: 0.7, c: "#7cc4ff", top: true });
@@ -144,6 +152,13 @@
   /* ---------- objetos tocables (coordenadas base 0..9600) ---------- */
   var SHELF_TXT = ["Sulfato ferroso", "Medio 9K", "Ácido sulfúrico (¡con cuidado!)", "Tiosulfato de sodio", "Agarosa", "Etanol 70 %", "Buffer TAE 50×", "Azufre elemental", "Glicerol 50 %", "Agua MilliQ"];
   var COAT_TXT = ["Este delantal no es mío…", "¿De quién es este con mancha de azul de metileno?", "Hay un tubo olvidado en el bolsillo", "Delantal con nombre: «NO TOCAR»", "Huele a medio de cultivo"];
+  var BOOKS_TXT = ["«Biological Sequence Analysis» (Durbin et al.): el clásico de los HMM", "«Inferring Phylogenies», de Felsenstein", "«The Phylogenetic Handbook»: máxima verosimilitud, bayesiana y bootstrap",
+    "«Bioinformatics Data Skills»: bash, awk y paciencia", "Alineamiento múltiple: MAFFT, MUSCLE, Clustal… y sus primos", "Metagenómica desde cero: del ADN ambiental a los MAGs",
+    "Ensamblaje de genomas: k-mers, grafos de De Bruijn y lágrimas", "Pangenómica: genoma core, accesorio y genes huérfanos", "Anotación funcional: Prokka, eggNOG y KEGG",
+    "Binning: completitud y contaminación con CheckM", "Cómo leer un árbol filogenético sin perderse", "GTDB: el nuevo orden de la taxonomía bacteriana",
+    "16S rRNA: el código de barras de las bacterias", "SAMtools, BEDtools y otras cosas que terminan en «tools»", "Python para biólogos (con post-its de Camila)",
+    "R para ciencia de datos (con una mancha de café)", "Manual del clúster: cómo no llenar el /home", "Genómica comparada de acidófilos (subrayado entero)",
+    "Elementos genéticos móviles: islas, plásmidos y fagos", "Árboles de especies vs. árboles de genes: el eterno debate"];
   var CUBBY_TXT = ["Carpetas de 2015", "Protocolos de extracción (versión 12)", "El cuaderno de laboratorio de alguien", "Tesis impresas (para el recuerdo)", "Juegos de mesa para la once", "¡Más papel de regalo!"];
   var RX = [];
   function rx(r, fn, fall) { RX.push({ r: r, fn: fn, fall: fall }); }
@@ -169,6 +184,7 @@
       say(wx, wy, N.pick(COAT_TXT));
       if (N.chance(0.3) && cooled("coatB", 10)) { var b = N.spawnBact(N.pick(N.SPECIES), wx, 1700, { len: 80, fly: true, alt: 500, fadeIn: true, label: 99 }); N.wait(1.5).then(function () { return b.say("¡Vivía en ese bolsillo!", 2.4); }).then(function () { return b.walkTo(wx + 600, 1700, 0.5); }).then(function () { b.leave(); }); }
     });
+    rx([7700, 1100, 260, 400], function (wx, wy) { FX().sparkles(wx, wy, 4, 30); say(wx, wy, N.pick(BOOKS_TXT), 3.4); }, "paper");   // libros de bioinfo
     for (var c = 0; c < 3; c++) for (var rw = 0; rw < 3; rw++) rx([8110 + c * 240, 810 + rw * 230, 220, 210], function (wx, wy) { say(wx, wy, N.pick(CUBBY_TXT)); });
     rx([4780, 1340, 1340, 165], function (wx, wy) { say(wx, wy, N.pick(["Aire acondicionado en modo Navidad: 18 °C", "Detrás del mueble hay… polvo", "Aquí se esconden las tapas de los Falcon"])); FX().outsideSnow = 1; setTimeout(function () { FX().outsideSnow = 0; }, 12000); });
     // banderines y copos
