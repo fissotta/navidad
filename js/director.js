@@ -20,6 +20,18 @@
   var XMAS_LINES = ["¡Feliz Navidad!", "¿Quién trae el pan de pascua?", "¿Hacemos amigo secreto?", "Hace 32 grados y estamos con gorro", "Que el 2027 traiga muchos papers",
     "Mis cepas también merecen regalo", "¿Ya armaron el arbolito?", "Navidad con pH 2", "¿Hay cola de mono?"];
 
+  /* frase propia de cada integrante (de vez en cuando) o una general; no se repiten seguido */
+  var lineBags = {};
+  function personal(d, generic, p) {
+    p = p == null ? 0.5 : p;
+    if (d && d.lines && d.lines.length && N.chance(p)) {
+      if (!lineBags[d.id]) lineBags[d.id] = new N.Bag(d.lines, Math.min(6, d.lines.length - 1));
+      return lineBags[d.id].next();
+    }
+    return N.pick(generic);
+  }
+  D.personal = personal;
+
   /* ---------- donde ocurren las cosas (siempre cerca de la vista, por delante) ---------- */
   D.laneBusy = {}; D.stBusy = {}; D.deskBusy = {};
   function lane() {
@@ -67,7 +79,7 @@
     if (N.chance(0.6)) p.hold(N.pick(["flask", "petri", "rack", "tube", "mug", "laptop", "paper", "box", "ice", "pipette"]));
     if (p.prop === "box" || p.prop === "ice" || p.prop === "rack") p.propBoth = true;
     await p.walkTo(midX(14), l.y);
-    if (N.chance(0.55)) await p.say(N.pick(def.role === "bio" ? BIO_LINES : def.role === "pi" ? PI_LINES : N.chance(0.3) ? XMAS_LINES : LAB_LINES));
+    if (N.chance(0.55)) await p.say(personal(def, def.role === "bio" ? BIO_LINES : def.role === "pi" ? PI_LINES : N.chance(0.3) ? XMAS_LINES : LAB_LINES));
     release(l);
     await exit(p, other(s));
   }, hasLane);
@@ -80,7 +92,7 @@
     var act = N.pick(["pipette", "swirl", "pipette"]); p.hold(act === "pipette" ? "pipette" : N.pick(["flask", "tube"]));
     var dur = N.rnd(14, 26), t0 = N.time; p.do(act, dur);
     await N.wait(N.rnd(3, 7));
-    if (N.chance(0.6)) await p.say(N.pick(LAB_LINES));
+    if (N.chance(0.6)) await p.say(personal(def, LAB_LINES));
     await N.until(function () { return N.time - t0 > dur; });
     if (N.chance(0.25)) { p.prop = null; await p.do("stretch", 2.2); }
     D.stBusy[st.i] = false;
@@ -99,7 +111,7 @@
       ["¿Almorzamos?", N.pick(["¡Vamos!", "En 5 minutos", "Tengo que terminar el gel"])],
       ["¿Viste el correo de la profe?", "Sí… hay reunión"],
       ["¿Me ayudas con un análisis?", N.pick(["¡Claro!", "Después de las fiestas", "¿Es en R?"])]];
-    var c = N.pick(talk);
+    var c = N.chance(0.45) ? [personal(a.d, XMAS_LINES, 1), N.pick(["Jajaja", "Típico", "¡Clásico!", "Sabía que ibas a decir eso", "Mmm… ya", "¡Igual que siempre!", "Cuéntame más"])] : N.pick(talk);
     await a.say(c[0]); await b.say(c[1]);
     if (N.chance(0.4)) { a.do("cheer", 1.5); b.do("cheer", 1.5); await N.wait(1.5); }
     release(l);
@@ -155,8 +167,8 @@
     var p = N.spawnPerson(r, offL(), l.y, maybeXmas()), q = o2 ? N.spawnPerson(o2, offR(), l.y, {}) : null;
     if (q) { q.walkTo(m + H * 0.3, l.y); q.hold(o2.role === "bio" ? "laptop" : "flask"); }
     await p.walkTo(m - H * 0.3, l.y); p.face = 1; if (q) q.face = -1;
-    await p.say(N.pick(PI_LINES));
-    if (q) { await q.say(N.pick(ANSWERS)); if (N.chance(0.5)) { p.do("cheer", 1.4); await p.say("¡Así me gusta!"); } }
+    await p.say(personal(r, PI_LINES));
+    if (q) { await q.say(N.chance(0.35) ? personal(o2, ANSWERS, 1) : N.pick(ANSWERS)); if (N.chance(0.5)) { p.do("cheer", 1.4); await p.say("¡Así me gusta!"); } }
     release(l);
     await Promise.all([exit(p, "l"), q ? exit(q, "r") : null]);
   }, function () { return hasLane() && !N.personById("raquel").busy; });
@@ -372,7 +384,7 @@
       else if (r < 0.4) { p.do("facepalm", 2.5); await p.say(N.pick(["Segmentation fault…", "Out of memory", "¿Quién borró /tmp?", "KeyError: 'navidad'"])); }
       else if (r < 0.55) { p.hold("mug"); await p.do("sip", 6); p.prop = null; }
       else if (r < 0.65) await p.do("stretch", 3);
-      else if (r < 0.75) await p.say(N.pick(BIO_LINES), 3);
+      else if (r < 0.75) await p.say(personal(def, BIO_LINES), 3);
     }
     await p.leave(); D.deskBusy[d.id] = false;
   }
@@ -509,7 +521,7 @@
     if (p.act !== "sleep") p.do(N.chance(0.6) ? "wave" : "cheer", 1.8);
     else { p.act = "idle"; p.do("jump", 0.8); }
     var lines = d.role === "pi" ? PI_LINES : d.role === "bio" ? BIO_LINES : LAB_LINES;
-    p.say(N.chance(0.4) ? "¡Hola! Soy " + d.name : N.chance(0.5) ? N.pick(XMAS_LINES) : N.pick(lines), 2.8);
+    p.say(N.chance(0.3) ? "¡Hola! Soy " + d.name : N.chance(0.25) ? N.pick(XMAS_LINES) : personal(d, lines, 0.7), 3);
   }
   var posterMsgs = ["Moya-Beltrán et al. 2021: la clase Acidithiobacillia", "5 géneros: Acidithiobacillus, Fervidacidithiobacillus, Igneacidithiobacillus, Ambacidithiobacillus y Thermithiobacillus", "Viven a pH 2… ¡y felices!"];
 })();
