@@ -212,7 +212,7 @@
 
   /* ---------- TV de la pared ---------- */
   var tvR = L.spots.tv, TV = FX.tv = { ch: "off", t0: 0 };
-  var CHANNELS = ["fire", "globe", "tree", "aurora", "msg", "mundo"];
+  var CHANNELS = ["fire", "globe", "tree", "aurora", "msg", "mundo"];   // (la cuenta regresiva va en el marcador de arriba a la izquierda)
   /* curiosidades de la Navidad en el mundo (canal "mundo": pasan solas cada ~12 s o al tocar la TV) */
   var FACTS = [
     ["Japón", "Mucha gente cena pollo frito en Navidad: una tradición desde los años 70."],
@@ -250,7 +250,7 @@
     if (TV.ch === "mundo") { TV.fact = factBag.next(); TV.ft0 = N.time; }
   };
   FX.tvTap = function () {
-    if (TV.ch === "mundo" && N.chance(0.75)) { TV.fact = factBag.next(); TV.ft0 = N.time; } else FX.tvNext(TV.ch === "cuenta" ? "mundo" : "cuenta");
+    if (TV.ch === "mundo") { TV.fact = factBag.next(); TV.ft0 = N.time; } else FX.tvNext("mundo");
   };
   /* canal temporal (microscopio) que luego vuelve a "mundo" */
   FX.tvShow = function (ch, dur) { FX.tvNext(ch); TV.until = N.time + (dur || 20); };
@@ -263,8 +263,6 @@
     N.add({ scene: "lab", static: true, z: 2, pk: "tv", bx0: 360, bx1: 880, draw: function (g) {
       if (TV.ch === "off") return;
       if (TV.until && N.time > TV.until) { TV.until = 0; FX.tvNext("mundo"); }
-      // cada tanto la TV muestra la cuenta regresiva
-      if (TV.ch === "mundo" && N.time - TV.t0 > 30 && !TV.until) { TV.until = N.time + 12; FX.tvNext("cuenta"); TV.until = N.time + 12; }
       var t = N.time - TV.t0, a = Math.min(1, t / 1.2);
       g.save(); g.globalAlpha = a; g.beginPath(); g.rect(x, y, w, h); g.clip();
       if (TV.ch === "fire") {
@@ -360,13 +358,6 @@
         g.fillText(TV.msg || "¡Felices fiestas, lab!", x + w / 2, y + h / 2 + 4);
         g.font = "17px sans-serif"; g.fillStyle = "#cfe8d0"; g.fillText("pH 2 y mucho cariño", x + w / 2, y + h / 2 + 36);
         for (i = 0; i < 18; i++) { g.fillStyle = "#fff"; g.globalAlpha = a * 0.7; g.beginPath(); g.arc(x + ((i * 53 + N.time * 8) % w), y + ((i * 37 + N.time * 20) % h), 2, 0, 7); g.fill(); }
-      }
-      // cuenta regresiva siempre visible en la esquina
-      if (TV.ch !== "cuenta" && N.extras) {
-        var cd2 = N.extras.countdown(), txt = /^[0-9]+$/.test(cd2[0]) ? "Faltan " + cd2[0] + " " + (cd2[0] === "1" ? "día" : "días") : cd2[0] + " " + cd2[1];
-        g.font = "bold 17px 'Trebuchet MS', sans-serif"; var tw2 = g.measureText(txt).width + 22;
-        g.fillStyle = "rgba(200,38,46,0.92)"; g.fillRect(x + w - tw2 - 6, y + h - 32, tw2, 26);
-        g.fillStyle = "#fff8e0"; g.textAlign = "center"; g.fillText(txt, x + w - tw2 / 2 - 6, y + h - 13);
       }
       g.restore();
       // reflejo

@@ -59,7 +59,7 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
   estrella; más regalos cada semana. Tocar un regalo: "Para: X" y esa persona viene a buscarlo (amigo secreto).
 - **Calendario de adviento** (sobre el librero de bioinfo): se abre la puertita del día con un chiste, un dato o una bacteria
   sorpresa; las de días futuros dicen cuánto falta.
-- **TV**: además de "Navidad en el mundo", muestra la **cuenta regresiva** a Navidad (y luego a Año Nuevo) y, al tocar el
+- **TV**: "Navidad en el mundo" y, al tocar el
   **microscopio** del mesón, la vista al microscopio con bacterias del paper nadando.
 - **Placa Petri** (mesón de reactivos): cada toque siembra una colonia que crece en 10 minutos; se limpia cada día.
 - **Cámara** (mesón de reactivos): foto grupal: llega todo el lab (también los que estaban sentados), el Viejito Pascuero y el
