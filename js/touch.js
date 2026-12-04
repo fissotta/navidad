@@ -89,7 +89,7 @@
     N.music.sfx("pop");
     var cx = N.near(dr.r[0] + dr.r[2] / 2, wx), cy = dr.r[1];
     setTimeout(function () {
-      say(cx, cy - 20, dr.item.t, 3.6);
+      say(cx, cy - 20, dr.item.n === "galleta" && N.extras ? dr.item.t + " (Galletas encontradas hoy: " + N.extras.addCookie() + ")" : dr.item.t, 3.6);
       if (dr.item.n === "bacteria") {
         var b = N.spawnBact(N.pick(N.SPECIES), cx, cy + 400, { len: 90, fly: true, alt: 400, fadeIn: true, label: 99 });
         N.wait(2.2).then(function () { return b.say(N.pick(["¡Me despertaste!", "Cinco minutitos más…", "¿Ya es Navidad?"]), 2.5); }).then(function () { return b.walkTo(cx + N.rnd(-500, 500), cy + 500, 0.5); }).then(function () { b.leave(); });

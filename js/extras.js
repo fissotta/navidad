@@ -23,7 +23,7 @@
         scene: "lab",
       },
       t,
-      d || 3,
+      d || 3
     );
   }
   function FX() {
@@ -134,7 +134,7 @@
           hs: N.pick(HS),
           top: TOP[i],
           pants: N.pick(["#3b4a63", "#2f3441", "#6a4a32"]),
-        }),
+        })
       );
     [
       ["#f29ac0", "long"],
@@ -154,7 +154,7 @@
           top: i % 2 ? "#f4f2ee" : "#1d1d22",
           jacket: i % 2 ? null : "#2b2b33",
           pants: "#1d1d22",
-        }),
+        })
       );
     });
     CELIA2 = variant(N.personById("celia"), {
@@ -212,7 +212,7 @@
                 0.06,
                 0.06,
                 col,
-                { prints: 0, edge: false },
+                { prints: 0, edge: false }
               );
           C.ellShape(g, 0.36, -0.7, 0.17, 0.16, col, { hi: 0.35 });
           C.ellShape(g, 0.52, -0.65, 0.09, 0.065, N.shade(col, 0.25), {
@@ -262,7 +262,7 @@
               [0.33, -0.66],
             ],
             beak,
-            { prints: 0 },
+            { prints: 0 }
           );
           g.fillStyle = "#1a1210";
           g.beginPath();
@@ -296,7 +296,7 @@
           0.05,
           0.14,
           ["#2f8a4a", "#1d1d22", "#c8262e"][i],
-          { prints: 0 },
+          { prints: 0 }
         );
       });
     });
@@ -419,7 +419,7 @@
               "¡¿Quién fue?!",
               "¡Me llegó a mí!",
             ]),
-            2.2,
+            2.2
           );
           break;
         }
@@ -433,7 +433,7 @@
                 "¡Me la vas a pagar!",
                 "¡Jajaja!",
               ]),
-              1.6,
+              1.6
             );
         }
         await N.wait(0.5);
@@ -505,6 +505,8 @@
     var s = N.pick(HIDE);
     cookie = { x: s[0], y: s[1], t0: N.time, tilt: N.rnd(-0.5, 0.5) };
   }
+  X.addCookie = function () { return cookieCount(true); };
+  X.cookieCount = function () { return cookieCount(false); };
   function cookieCount(add) {
     var k = "galletas." + X.today().key,
       n = store(k) || 0;
@@ -556,7 +558,7 @@
         ]),
         "#2f7a3e",
         [-l[2], l[1] - 230, l[2] * 2, 230],
-        { hi: 0.25, prints: 0 },
+        { hi: 0.25, prints: 0 }
       );
     });
     // guirnalda dorada
@@ -652,7 +654,7 @@
   var ADV_POS = N.shuffle(
     Array.apply(null, { length: 24 }).map(function (_, i) {
       return i;
-    }),
+    })
   );
   (function () {
     var s = 11;
@@ -790,7 +792,7 @@
         H.release(l);
         await Promise.all([H.exit(a, "l"), H.exit(b, "r")]);
       },
-      H.hasLane,
+      H.hasLane
     );
     ev(
       "recitalAbraham",
@@ -824,7 +826,7 @@
             "Esta va para el lab",
             "Silencio, por favor. Gracias.",
           ]),
-          2.4,
+          2.4
         );
         p.do("type", 60);
         var tune = N.pick(["elisa", "alegria"]),
@@ -854,7 +856,7 @@
       },
       function () {
         return H.hasLane() && avail("abraham");
-      },
+      }
     );
     ev(
       "kpopCamila",
@@ -890,13 +892,13 @@
           [H.exit(c, "l")].concat(
             ids.map(function (q) {
               return H.exit(q, "r");
-            }),
-          ),
+            })
+          )
         );
       },
       function () {
         return H.hasLane() && avail("camila");
-      },
+      }
     );
     ev(
       "dosCelias",
@@ -940,7 +942,7 @@
       },
       function () {
         return H.hasLane() && !N.personById("celia").busy;
-      },
+      }
     );
     ev(
       "ninosPrisci",
@@ -974,7 +976,7 @@
             d,
             x0 - dir * (180 + i * 120),
             y + (i % 2 ? 50 : 20),
-            {},
+            {}
           );
         });
         p.walkTo(x1, y, 0.8);
@@ -992,7 +994,7 @@
                 "Contando cabezas: uno, dos… diez. Bien.",
                 "¡Nadie toca el ácido!",
               ]),
-              2.2,
+              2.2
             );
         }
         await N.until(function () {
@@ -1006,7 +1008,7 @@
       },
       function () {
         return H.hasLane() && !N.personById("priscilla").busy;
-      },
+      }
     );
     ev(
       "coroYasna",
@@ -1051,11 +1053,11 @@
             "Culli, esta vez acuérdate de tu parte.",
             "¡Uno, dos, tres!",
           ]),
-          2.4,
+          2.4
         );
         var piece = N.music.arrangeCarol(
           N.pick(["jingle", "wish", "deck", "silent"]),
-          { voice: "choir", harm: "pad", reps: 1, bass: true, color: false },
+          { voice: "choir", harm: "pad", reps: 1, bass: true, color: false }
         );
         var dur =
             N.music.running() && N.music.on
@@ -1102,7 +1104,7 @@
             "¡Bravo, coro!",
             "La cucaracha estuvo perfecta",
           ]),
-          2.4,
+          2.4
         );
         H.release(l);
         an.forEach(function (c) {
@@ -1115,7 +1117,7 @@
       },
       function () {
         return H.hasLane() && !N.personById("yasna").busy;
-      },
+      }
     );
   }
 
@@ -1234,7 +1236,7 @@
         r * 0.35,
         0,
         0,
-        7,
+        7
       );
       g.fill();
     });
@@ -1293,7 +1295,7 @@
         6,
         1,
         i % 2 ? "#c9b26a" : "#a8934c",
-        { prints: 0, edge: false },
+        { prints: 0, edge: false }
       );
     // luchador de pelo rosado (combate cuando se toca)
     var pu = on("luchador") ? Math.sin((t - IS.acts.luchador) * 14) : 0;
@@ -1463,7 +1465,7 @@
         Math.cos(a0) * 10,
         4 + Math.sin(t * 6 + i) * 3 * wig,
         Math.cos(a0) * 18 + Math.sin(t * 5 + i) * 3 * wig,
-        6 + Math.cos(t * 4 + i) * 2 * wig,
+        6 + Math.cos(t * 4 + i) * 2 * wig
       );
       g.stroke();
     }
@@ -1602,8 +1604,8 @@
     }
     if (
       cookie &&
-      Math.abs(xb - cookie.x) < 45 &&
-      Math.abs(wy - cookie.y) < 45
+      Math.abs(xb - cookie.x) < 110 &&
+      Math.abs(wy - cookie.y) < 110
     ) {
       var n = cookieCount(true);
       cookie = null;
@@ -1613,7 +1615,7 @@
         wx,
         wy - 40,
         "¡Encontraste la galleta! Galletas encontradas hoy: " + n,
-        3.2,
+        3.2
       );
       return true;
     }
@@ -1661,7 +1663,7 @@
         wx,
         wy,
         "Día " + X.decDay() + ": el árbol tiene más adornos cada día",
-        2.8,
+        2.8
       );
       return true;
     }
@@ -1712,7 +1714,7 @@
           "¡Me encanta!",
           "¿Quién habrá sido…?",
         ]),
-        2.4,
+        2.4
       );
       p.hold("gift", true);
       FX().hearts(p.x, p.y - p.hw * 1.1, 5);
@@ -1742,7 +1744,7 @@
         day
           ? "¡Todavía no! Faltan " + (n - day) + " días para abrir la " + n
           : "El calendario se abre en diciembre",
-        2.4,
+        2.4
       );
       return;
     }
@@ -1899,7 +1901,7 @@
           TREE.x - treeCache.w / 2,
           TREE.y - treeCache.h + 10,
           treeCache.w,
-          treeCache.h,
+          treeCache.h
         );
         g.save();
         g.globalCompositeOperation = "lighter";
@@ -1914,7 +1916,7 @@
             TREE.x + xx - 22,
             yy - 22,
             44,
-            44,
+            44
           );
         }
         g.restore();

@@ -26,7 +26,7 @@
   FX.draw = function (g, top) {
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
-      if (p.scene !== N.cam.scene || !!p.top !== !!top) continue;
+      if (p.scene !== N.cam.scene || !!p.top !== !!top || p.bg) continue;
       var k = p.t / p.life, a = (p.a || 1) * Math.min(1, p.t / (p.fin || 0.3), (p.life - p.t) / (p.fout || 0.6));
       if (a <= 0) continue;
       g.save(); g.globalAlpha = a;
@@ -46,6 +46,15 @@
           g.moveTo(0, 3); g.bezierCurveTo(-10, -4, -5, -11, 0, -5); g.bezierCurveTo(5, -11, 10, -4, 0, 3); g.fill(); break;
       }
       g.restore();
+    }
+  };
+  /* nieve del paisaje (afuera de la ventana): se dibuja al fondo, detras de las persianas y la gente */
+  FX.drawBg = function (g) {
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i]; if (!p.bg) continue;
+      var a = (p.a || 1) * Math.min(1, p.t / 0.3, (p.life - p.t) / 0.6); if (a <= 0) continue;
+      g.save(); g.globalAlpha = a; g.beginPath(); g.rect(p.clip[0], p.clip[1], p.clip[2], p.clip[3]); g.clip();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); g.restore();
     }
   };
   /* atajos */
@@ -69,16 +78,16 @@
   var snowAcc = 0, outAcc = 0;
   FX.tickWeather = function (dt) {
     if (N.cam.scene !== "lab") return;
-    snowAcc += dt * FX.snow * (N.LOW ? 14 : 30);
+    snowAcc += 0;   // ya no nieva dentro del lab: la nieve es del paisaje de la ventana
     while (snowAcc > 1) {
       snowAcc--;
       P({ type: "snow", x: N.cam.x + N.rnd(0, N.cam.vw), y: N.cam.y - 20, vx: N.rnd(-10, 10), vy: N.rnd(45, 90), s: N.rnd(3, 8), ph: N.rnd(0, 6), life: N.cam.vh / 60, a: N.rnd(0.5, 0.9), fin: 1, top: true });
     }
-    var g0 = L.spots.glass, gx = N.near(g0[0]), top = N.touch ? Math.max(g0[1], N.touch.blindTop(0)) : g0[1], gl = [gx, top, g0[2], g0[1] + g0[3] - top];
-    outAcc += dt * FX.outsideSnow * 25;
+    var gx = N.near(4822), gl = [gx, 545, 1256, 765];
+    outAcc += dt * FX.outsideSnow * 45;
     while (outAcc > 1) {
       outAcc--;
-      P({ type: "snow", x: gl[0] + N.rnd(0, gl[2]), y: gl[1], vx: N.rnd(-5, 5), vy: N.rnd(40, 80), s: N.rnd(2, 5), ph: N.rnd(0, 6), life: gl[3] / 45, a: 0.85, clip: gl });
+      P({ type: "snow", bg: true, x: gl[0] + N.rnd(0, gl[2]), y: gl[1], vx: N.rnd(-5, 5), vy: N.rnd(40, 80), s: N.rnd(2, 5), ph: N.rnd(0, 6), life: gl[3] / 45, a: 0.85, clip: gl });
     }
   };
 
@@ -183,6 +192,7 @@
 
   /* ---------- ventana: cielo de noche y estrellas ---------- */
   FX.initWindow = function () {
+    N.add({ scene: "lab", z: 1.15, pk: "nieve", draw: function (g) { FX.drawBg(g); } });
     var gl = L.spots.glass, stars = [];
     for (var i = 0; i < 40; i++) stars.push([gl[0] + Math.random() * gl[2], gl[1] + Math.random() * gl[3] * 0.6, Math.random() * 6]);
     N.add({ scene: "lab", static: true, z: 1, pk: "ventana", bx0: 4780, bx1: 6130, draw: function (g) {

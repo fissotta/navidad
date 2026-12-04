@@ -218,9 +218,9 @@
     release(l); notes.dead = true;
   }, hasLane);
   ev("nieveMagica", "s", async function () {
-    FX.snow = 0.6; var p = null, def = free(), l = lane();
-    if (def && l) { p = await enter(def, side(), midX(8), l.y, { acc: "beanie" }); await p.say(N.pick(["¿Nieve… adentro del lab?", "¡Está nevando!", "Alguien dejó abierto el -80"])); p.do("cheer", 2); }
-    await N.wait(N.rnd(25, 40)); FX.snow = 0;
+    FX.outsideSnow = 1; var p = null, def = free(), l = lane();
+    if (def && l) { p = await enter(def, side(), midX(8), l.y, { acc: "beanie" }); await p.say(N.pick(["¡Está nevando afuera!", "¿Nieve en diciembre en Santiago?", "¡Miren por la ventana!"])); p.do("cheer", 2); }
+    await N.wait(N.rnd(30, 45)); FX.outsideSnow = 0;
     release(l); if (p) await exit(p);
   });
   ev("siesta", "s", async function () {
@@ -516,6 +516,7 @@
       if (a.hit(wx, wy)) {
         if (a.onTap) a.onTap();
         else if (a.d) tapPerson(a);
+        else if (a.k === "galleta" && N.extras && !a.caught) { a.caught = true; a.jumpT = 0.8; FX.confetti(a.x, a.y - a.hw, 24, 60); a.say("¡Me atrapaste! Galletas encontradas hoy: " + N.extras.addCookie(), 2.6); N.wait(2.6).then(function () { a.leave(); }); }
         else if (a.say) { a.jumpT = 0.7; a.say(N.pick(["¡Hola!", "¡Feliz Navidad!", "Jo, jo, jo", "¡Me encontraste!"]), 2.2); }
         N.music.sfx("pop");
         return;
