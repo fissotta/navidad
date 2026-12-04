@@ -130,8 +130,7 @@
     g.save(); g.globalAlpha = 0.22; g.fillStyle = "#e06a5a";
     [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(s * 0.078 + 0.01, -0.105, 0.03, 0.02, 0, 0, Math.PI * 2); g.fill(); });
     g.restore();
-    // nariz
-    C.ellShape(g, 0.016, -0.125, 0.024, 0.028, N.shade(d.skin, -0.04), { prints: 0, rim: 0.3, hi: 0.5 });
+    // (la nariz es una pieza aparte para poder girar la cara)
     // cejas
     g.save(); g.strokeStyle = N.shade(d.hair, 0.05); g.lineWidth = 0.014;
     [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(s * 0.072 + 0.01, -0.207); g.quadraticCurveTo(s * 0.05 + 0.01, -0.222, s * 0.026 + 0.01, -0.21); g.stroke(); });
@@ -339,7 +338,10 @@
       d.spr = {
         hairBack: C.part(-0.26, -0.4, 0.26, 0.18, U, function (g) { hairBack(g, d); }),
         head: C.part(-0.2, -0.36, 0.2, 0.04, U, function (g) { head(g, d); }),
-        headTop: C.part(-0.22, -0.42, 0.22, 0.08, U, function (g) { beard(g, d); hairFront(g, d); glasses(g, d); extras(g, d); }),
+        nose: C.part(-0.04, -0.17, 0.06, -0.08, U, function (g) { C.ellShape(g, 0.016, -0.125, 0.024, 0.028, N.shade(d.skin, -0.04), { prints: 0, rim: 0.3, hi: 0.5 }); }),
+        beard: d.beard ? C.part(-0.2, -0.24, 0.2, 0.08, U, function (g) { beard(g, d); }) : null,
+        headTop: C.part(-0.24, -0.45, 0.24, 0.08, U, function (g) { hairFront(g, d); extras(g, d); }),
+        glasses: d.glasses ? C.part(-0.12, -0.23, 0.14, -0.1, U, function (g) { glasses(g, d); }) : null,
         torso: C.part(-0.2, -0.4, 0.2, 0.06, U, function (g) { torso(g, d, false); }),
         badge: C.part(-0.1, -0.35, 0.1, -0.12, U, function (g) { badge(g, d); }),
         torsoCoat: C.part(-0.2, -0.4, 0.2, 0.2, U, function (g) { torso(g, d, true); }),
@@ -370,7 +372,7 @@
     this.blinkT = N.rnd(1, 4); this.blink = 0;
     this.talk = 0; this.mouth = 0; this.sing = 0;
     this.prop = null; this.prop2 = null;
-    this.look = 0; this.lean = 0; this.jump = 0;
+    this.look = 0; this.lean = 0; this.jump = 0; this.pauseT = 0; this.turn = 0; this.oy = 0; this.dodge = 0;
     this.armL = 0; this.armR = 0; this.legA = 0; this.bob = 0; this.tilt = 0;
     this.seed = Math.random() * 100;
     def.busy = true; def.actor = this;
@@ -379,15 +381,20 @@
     var t = N.time + this.seed;
     this.alpha = N.smooth(this.alpha, this.targetAlpha, 4, dt);
     if (this.targetAlpha === 0 && this.alpha < 0.02) { this.dead = true; this.d.busy = false; this.d.actor = null; return; }
-    // caminar
-    if (this.path) {
+    // caminar (se pausa un momento si chocó con alguien)
+    if (this.pauseT > 0) { this.pauseT -= dt; this.walking = false; }
+    else if (this.path) {
       var p = this.path, dx = p.x - this.x, dy = p.y - this.y, dist = Math.sqrt(dx * dx + dy * dy);
       var sp = this.hw * 0.30 * (p.speed || 1) * dt;
       if (dist <= sp) { this.x = p.x; this.y = p.y; this.path = null; this.walking = false; p.res(); }
       else { this.x += dx / dist * sp; this.y += dy / dist * sp; this.walking = true; this.face = dx >= 0 ? 1 : -1; this.phase += dt * 6.2 * (p.speed || 1); }
       if (!this.sit) { this.hw = N.depthH(this.y); }
     }
-    this.z = this.desk ? N.LAB.deskZ - 10 : this.y;
+    // giro: de tres cuartos al caminar, de frente al detenerse
+    this.turn = N.smooth(this.turn || 0, this.walking && this.pauseT <= 0 ? 1 : 0, 5, dt);
+    this.oy = N.smooth(this.oy || 0, this.dodge || 0, 3, dt);
+    if (this.path && !this.sit) this.avoid(dt);
+    this.z = this.desk ? N.LAB.deskZ - 10 : this.y + (this.oy || 0);
     // parpadeo
     this.blinkT -= dt; if (this.blinkT < 0) { this.blink = 0.13; this.blinkT = N.rnd(2, 6); }
     if (this.blink > 0) this.blink -= dt;
@@ -434,47 +441,74 @@
     if (this.alpha < 0.01) return;
     g.save();
     g.globalAlpha *= this.alpha;
-    if (!this.sit) C.floorShadow(g, this.x, this.y, H * 0.42, 0.9);
+    var Y = this.y + (this.oy || 0), t = this.turn || 0, dsh = 0.045 * H * t;
+    if (!this.sit) C.floorShadow(g, this.x, Y, H * 0.42, 0.9);
     if (this.desk) { g.beginPath(); g.rect(this.x - H, this.y - H * 1.5, H * 2, this.desk.clip - (this.y - H * 1.5)); g.clip(); }
-    g.translate(this.x, this.y - this.jump * H);
+    g.translate(this.x, Y - this.jump * H);
     if (this.face < 0) g.scale(-1, 1);
     var hipY = (-0.40 + this.bob) * H;
-    var lean = this.lean;
-    // piernas
+    var lean = this.lean, lx = 0.055 * (1 - 0.7 * t), ax = 0.135 * (1 - 0.82 * t), bodyS = 1 - 0.3 * t;
+    // piernas (de perfil al caminar)
     if (!this.sit) {
-      C.draw(g, S.leg, -0.055 * H, hipY, this.legA, H);
-      C.draw(g, S.leg, 0.055 * H, hipY, -this.legA, H);
+      C.draw(g, S.leg, -lx * H, hipY, this.legA, H);
+      C.draw(g, S.leg, lx * H, hipY, -this.legA, H);
     }
     // torso y cabeza (inclinacion desde la cadera)
     g.save(); g.translate(0, hipY); g.rotate(lean);
     var arm = this.coat ? S.armCoat : S.arm;
     var headX = 0, headY = -0.33 * H;
-    g.save(); g.translate(headX, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
-    C.draw(g, arm, -0.135 * H, -0.3 * H, this.armL, H);   // brazo de atras
-    C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H);
-    C.draw(g, S.badge, 0, 0, 0, H, this.face < 0);   // se vuelve a voltear: el nombre siempre se lee bien
-    if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H);
-    // cabeza
+    g.save(); g.translate(headX - dsh * 0.4, headY); g.rotate(this.tilt); g.scale(1.1, 1.1); C.draw(g, S.hairBack, 0, 0, 0, H); g.restore();
+    C.draw(g, arm, -ax * H - 0.01 * H * t, -0.3 * H, this.armL, H);   // brazo de atras
+    g.save(); g.scale(bodyS, 1); C.draw(g, this.coat ? S.torsoCoat : S.torso, 0, 0, 0, H); if (this.scarf) C.draw(g, ACC.scarf, 0, 0, 0, H); g.restore();
+    g.save(); g.translate(dsh * 0.4, 0); g.scale(bodyS, 1); C.draw(g, S.badge, 0, 0, 0, H, this.face < 0); g.restore();   // el nombre siempre al derecho
+    // cabeza (al caminar se gira de tres cuartos hacia donde va)
     g.save(); g.translate(headX, headY); g.rotate(this.tilt); g.scale(1.1, 1.1);
-    C.draw(g, S.head, 0, 0, 0, H);
-    this.drawFace(g, H);
-    C.draw(g, S.headTop, 0, 0, 0, H);
-    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], 0, 0, 0, H);
-    this.drawMouth(g, H);
+    g.save(); g.scale(1 - 0.1 * t, 1); C.draw(g, S.head, 0, 0, 0, H); g.restore();
+    this.drawFace(g, H, dsh, t);
+    C.draw(g, S.nose, dsh * 1.3, 0, 0, H);
+    if (S.beard) C.draw(g, S.beard, dsh * 0.7, 0, 0, H);
+    g.save(); g.translate(dsh * 0.2, 0); this.drawMouth(g, H); g.restore();
+    C.draw(g, S.headTop, -dsh * 0.25, 0, 0, H);
+    if (S.glasses) { g.save(); g.translate(dsh, 0); g.scale(1 - 0.25 * t, 1); C.draw(g, S.glasses, 0, 0, 0, H); g.restore(); }
+    if (this.acc && ACC[this.acc]) C.draw(g, ACC[this.acc], -dsh * 0.15, 0, 0, H);
     g.restore();
     // brazo de adelante + objeto en la mano
     var ra = -this.armR;
-    C.draw(g, arm, 0.135 * H, -0.3 * H, ra, H);
+    C.draw(g, arm, ax * H + 0.01 * H * t, -0.3 * H, ra, H);
     if (this.prop && PROPS[this.prop]) {
-      var hx = 0.135 * H - Math.sin(ra) * 0.28 * H, hy = -0.3 * H + Math.cos(ra) * 0.28 * H;
-      if (this.propBoth) { hx = 0; hy = -0.13 * H; }
+      var hx = ax * H + 0.01 * H * t - Math.sin(ra) * 0.28 * H, hy = -0.3 * H + Math.cos(ra) * 0.28 * H;
+      if (this.propBoth) { hx = dsh * 0.5; hy = -0.13 * H; }
       C.draw(g, PROPS[this.prop], hx, hy, this.propRot || 0, H);
     }
     g.restore();
     g.restore();
   };
-  Person.prototype.drawFace = function (g, H) {
-    var look = (this.look || 0.008) * H, ex = 0.048 * H, ey = -0.165 * H, sh = 0.01 * H;
+  /* cuando dos caminan en sentido contrario por el mismo pasillo: uno se corre (y muy de vez en cuando chocan) */
+  Person.prototype.avoid = function (dt) {
+    var dir = this.path.x >= this.x ? 1 : -1;
+    if (this.dodge && this.dodgeFrom && Math.abs(this.x - this.dodgeFrom.x) > this.hw * 0.7 && (this.dodgeFrom.x - this.x) * dir < 0) { this.dodge = 0; this.dodgeFrom = null; }
+    if (this.dodge) return;
+    for (var i = 0; i < N.actors.length; i++) {
+      var o = N.actors[i];
+      if (o === this || !o.d || !o.path || o.sit || o.dead || o.alpha < 0.5) continue;
+      var odir = o.path.x >= o.x ? 1 : -1, dx = o.x - this.x;
+      if (odir === dir || Math.abs(o.y - this.y) > 60 || dx * dir < 0 || Math.abs(dx) > this.hw * 0.7) continue;
+      if (o.dodge) { this.dodge = -o.dodge; this.dodgeFrom = o; return; }
+      var side = this.y < 1700 ? 1 : -1;
+      if (N.chance(0.12) && !this.bumped && !o.bumped) {   // chocan
+        this.bumped = o.bumped = true; this.pauseT = o.pauseT = 1.6;
+        this.act = o.act = "idle"; this.jumpT = 0; this.do("shrug", 1.4); o.do("shrug", 1.4);
+        var a = this, b = o;
+        a.say(N.pick(["¡Uy, perdón!", "¡Ups!", "¡Ay, sorry!", "Casi…"]), 1.6);
+        N.wait(0.9).then(function () { b.say(N.pick(["¡Tranqui!", "¡Perdón, perdón!", "Jaja, pasa tú", "¡Ojo por dónde vas!"]), 1.6); });
+      }
+      this.dodge = side * 70; this.dodgeFrom = o; o.dodge = -side * 70; o.dodgeFrom = this;
+      return;
+    }
+  };
+  Person.prototype.drawFace = function (g, H, dsh, t) {
+    t = t || 0;
+    var look = (this.look || 0.008) * H, ex = 0.048 * H * (1 - 0.25 * t), ey = -0.165 * H, sh = 0.01 * H + (dsh || 0);
     var closed = this.blink > 0 || this.act === "sleep";
     for (var s = -1; s <= 1; s += 2) {
       var x = s * ex + sh;

@@ -465,6 +465,12 @@
     nextC = N.time + 2; nextS = N.time + N.rnd(50, 90); nextR = N.time + N.rnd(140, 240); nextDesk = N.time + 1;
     FX.tvNext("mundo");
     var ev0 = N.Q.get("ev"); if (ev0) N.wait(0.5).then(function () { D.run(ev0); });
+    if (N.Q.has("cruce")) {   // prueba: dos personas que se cruzan
+      D.paused = true; var cx0 = cam.x + 300, cx1 = cam.x + 3500;
+      var A = N.spawnPerson(N.PEOPLE[4], cx0, 1650, {}), B = N.spawnPerson(N.PEOPLE[1], cx1, 1655, {});
+      A.walkTo(cx1, 1650); B.walkTo(cx0, 1655);
+      return;
+    }
     if (N.Q.has("galeria")) {   // prueba visual: todos los personajes juntos
       D.paused = true; N.ROT = 0;
       var bx = cam.x + 250;
@@ -516,6 +522,7 @@
     if (inR(S.board, xb, wy)) { say(wx, wy, N.pick(["5 géneros en la clase Acidithiobacillia", "Moya-Beltrán et al. 2021", "Este árbol lo dibujó bioinfo"]), 3.5); return; }
     if (inR(S.flasks, xb, wy)) {
       var best = 0, bd = 1e9; L.flasks.forEach(function (f, k) { var dd = Math.abs(f[0] - xb); if (dd < bd) { bd = dd; best = k; } });
+      if (N.touch.oops("flask", wx, wy)) return;
       FX.bubbleFlask(best, 6); N.music.sfx("pop");
       if (cooled("flaskB", 5)) { var f = L.flasks[best], fx = N.near(f[0]), b = N.spawnBact(N.pick(N.SPECIES), fx, f[1] + 900, { len: 90, fly: true, alt: 1000, label: 99 }); b.walkTo(fx + N.rnd(-300, 300), f[1] + 900, 0.3).then(function () { return b.say(N.pick(b.sp.lines), 2.5); }).then(function () { b.leave(); }); }
       return;

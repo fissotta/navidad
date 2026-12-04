@@ -103,12 +103,50 @@
   }
   function FX() { return N.fx; }
 
+  /* ---------- accidentes: muy de vez en cuando algo se cae y se quiebra ---------- */
+  var OOPS = ["¡Noooo, mi cultivo!", "¿Quién fue?", "¡Cuidado con el vidrio!", "Nadie vio nada…", "Eso se va al informe de incidentes", "¡Era el último que quedaba!", "Bueno… había que repetirlo igual", "¡Pásenme la escoba y la pala!"];
+  var LIQ = ["rgba(120,190,230,0.55)", "rgba(240,210,90,0.55)", "rgba(200,120,170,0.5)", "rgba(150,210,140,0.5)", "rgba(230,140,80,0.5)"];
+  T.oops = function (kind, wx, wy) {   // devuelve true si hubo accidente
+    if (!N.chance(N.Q.has("oops") ? 1 : 0.08) || !cooled("oops", N.Q.has("oops") ? 0 : 35)) return false;
+    var prop = kind || N.pick(["flask", "tube", "petri", "flask"]), floor = N.pick(N.LAB.walkY) + 30, liq = N.pick(LIQ);
+    var o = { x: wx, y: wy, vx: N.rnd(-90, 90), vy: -N.rnd(120, 260), rot: 0, vr: N.rnd(-9, 9), z: floor + 1, size: 340 };
+    N.music.sfx("pop");
+    N.add({ x: o.x, z: o.z, update: function (dt) {
+        o.vy += 2600 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt; this.x = o.x;
+        if (o.y >= floor) { this.dead = true; shatter(o.x, floor, liq, prop); }
+      },
+      draw: function (g) { if (N.PROPS[prop]) N.clay.draw(g, N.PROPS[prop], o.x, o.y, o.rot, o.size * 1.8); } });
+    return true;
+  };
+  function shatter(x, y, liq, prop) {
+    N.music.sfx(prop === "pipette" ? "thud" : "crash");
+    for (var i = 0; i < 16; i++) FX().add({ type: "confetti", x: x + N.rnd(-20, 20), y: y - 10, vx: N.rnd(-260, 260), vy: -N.rnd(150, 420), g: 1500, s: N.rnd(4, 9), rot: N.rnd(0, 6), vr: N.rnd(-12, 12), ph: N.rnd(0, 6), life: N.rnd(0.6, 1.1), c: N.pick(["#e8f6ff", "#cfe9f7", "#ffffff"]), top: true });
+    for (i = 0; i < 10; i++) FX().add({ type: "bubble", x: x + N.rnd(-30, 30), y: y - 5, vx: N.rnd(-150, 150), vy: -N.rnd(80, 260), g: 1200, s: N.rnd(3, 7), ph: 0, life: 0.7, c: "#7cc4ff", top: true });
+    var t0 = N.time, life = 25, w = N.rnd(110, 170);
+    N.add({ x: x, z: y - 40, draw: function (g) {   // charquito con pedacitos de vidrio
+      var k = N.time - t0, a = Math.min(1, k / 0.3) * Math.max(0, 1 - k / life), s = Math.min(1, k / 0.6);
+      if (a <= 0) { this.dead = true; return; }
+      g.save(); g.globalAlpha = a; g.fillStyle = liq; g.beginPath(); g.ellipse(x, y, w * s, w * 0.22 * s, 0, 0, 7); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.8)"; for (var j = 0; j < 7; j++) { var px = x + Math.sin(j * 2.4) * w * 0.7, py = y + Math.cos(j * 1.7) * w * 0.12; g.beginPath(); g.moveTo(px, py - 6); g.lineTo(px + 7, py + 3); g.lineTo(px - 5, py + 4); g.closePath(); g.fill(); }
+      g.restore();
+    } });
+    setTimeout(function () { say(x, y - 500, N.pick(OOPS), 3); }, 350);
+    // a veces llega alguien a limpiar
+    var def = N.chance(0.6) ? N.freePeople(function (d) { return d.role === "lab"; })[0] : null;
+    if (def) N.wait(2.5).then(async function () {
+      var sx = N.cam.view().x1 + 300, p = N.spawnPerson(def, sx, y, { coat: true });
+      await p.walkTo(x + 120, y); p.face = -1; p.do("pipette", 4);
+      await p.say(N.pick(["Yo limpio…", "Tranquilos, tengo guantes", "Vidrio al contenedor de cortopunzantes", "No pasa nada, hay más en la bodega"]), 3);
+      await N.wait(1.5); await p.walkTo(sx, y); await p.leave();
+    });
+  }
+
   /* ---------- objetos tocables (coordenadas base 0..9600) ---------- */
   var SHELF_TXT = ["Sulfato ferroso", "Medio 9K", "Ácido sulfúrico (¡con cuidado!)", "Tiosulfato de sodio", "Agarosa", "Etanol 70 %", "Buffer TAE 50×", "Azufre elemental", "Glicerol 50 %", "Agua MilliQ"];
   var COAT_TXT = ["Este delantal no es mío…", "¿De quién es este con mancha de azul de metileno?", "Hay un tubo olvidado en el bolsillo", "Delantal con nombre: «NO TOCAR»", "Huele a medio de cultivo"];
   var CUBBY_TXT = ["Carpetas de 2015", "Protocolos de extracción (versión 12)", "El cuaderno de laboratorio de alguien", "Tesis impresas (para el recuerdo)", "Juegos de mesa para la once", "¡Más papel de regalo!"];
   var RX = [];
-  function rx(r, fn) { RX.push({ r: r, fn: fn }); }
+  function rx(r, fn, fall) { RX.push({ r: r, fn: fn, fall: fall }); }
   function setup() {
     // cajones de los mesones
     [[1420, 3580, 1150], [4120, 4660, 1300], [8880, 9560, 1150]].forEach(function (b) {
@@ -116,8 +154,8 @@
     });
     // equipos sobre el meson B y F
     rx([1555, 1070, 130, 85], function (wx, wy) { say(wx, wy, "pH " + (1.9 + Math.random() * 0.3).toFixed(2) + " ✓ (acidófilo aprobado)"); });
-    rx([1720, 990, 170, 165], function (wx, wy) { say(wx, wy, N.pick(["P1000, P200, P20… ¿y la P10?", "¡Calibren las pipetas!", "Pipeta prestada, pipeta perdida"])); });
-    rx([1995, 1060, 170, 95], function (wx, wy) { say(wx, wy, N.pick(["Muestras del Copahue", "Cultivos de A. ferrooxidans", "Rack sin rotular… misterio"])); });
+    rx([1720, 990, 170, 165], function (wx, wy) { say(wx, wy, N.pick(["P1000, P200, P20… ¿y la P10?", "¡Calibren las pipetas!", "Pipeta prestada, pipeta perdida"])); }, "pipette");
+    rx([1995, 1060, 170, 95], function (wx, wy) { say(wx, wy, N.pick(["Muestras del Copahue", "Cultivos de A. ferrooxidans", "Rack sin rotular… misterio"])); }, "tube");
     rx([2325, 1090, 230, 65], function (wx, wy) { say(wx, wy, "¡Recarguen las puntas!"); });
     rx([2895, 1055, 120, 100], function (wx, wy) { spins.b = 3; N.music.sfx("pop"); say(wx, wy, N.pick(["¡Balanceen los tubos!", "14.000 rpm de pura fe", "¡No la abras mientras gira!"])); });
     rx([3295, 1105, 160, 50], function (wx, wy) { say(wx, wy, N.pick(["Tesis_v27_final_FINAL.docx", "Borrador del paper (con comentarios en rojo)", "Protocolo de PCR anotado a mano"])); });
@@ -125,8 +163,8 @@
     rx([9175, 1065, 140, 90], function (wx, wy) { spins.f = 3; N.music.sfx("pop"); say(wx, wy, N.pick(["Vórtex a fondo", "¡Brrrrrr!"])); });
     rx([9355, 1005, 160, 150], function (wx, wy) { incub = 4; say(wx, wy, N.pick(["30 °C: aquí crecen las cepas", "Incubadora: no abrir sin permiso", "Adentro hay un pan de pascua… ¿por qué?"])); });
     // repisas, percha, cubiculos
-    rx([1450, 620, 2100, 340], function (wx, wy) { FX().sparkles(wx, wy, 5, 30); say(wx, wy, N.pick(SHELF_TXT), 2.6); });
-    rx([4120, 600, 540, 320], function (wx, wy) { FX().sparkles(wx, wy, 5, 30); say(wx, wy, N.pick(SHELF_TXT), 2.6); });
+    rx([1450, 620, 2100, 340], function (wx, wy) { FX().sparkles(wx, wy, 5, 30); say(wx, wy, N.pick(SHELF_TXT), 2.6); }, "any");
+    rx([4120, 600, 540, 320], function (wx, wy) { FX().sparkles(wx, wy, 5, 30); say(wx, wy, N.pick(SHELF_TXT), 2.6); }, "any");
     rx([4180, 1000, 420, 400], function (wx, wy) {
       say(wx, wy, N.pick(COAT_TXT));
       if (N.chance(0.3) && cooled("coatB", 10)) { var b = N.spawnBact(N.pick(N.SPECIES), wx, 1700, { len: 80, fly: true, alt: 500, fadeIn: true, label: 99 }); N.wait(1.5).then(function () { return b.say("¡Vivía en ese bolsillo!", 2.4); }).then(function () { return b.walkTo(wx + 600, 1700, 0.5); }).then(function () { b.leave(); }); }
@@ -185,12 +223,23 @@
       return true;
     }
     // objetos varios
-    for (var i = 0; i < RX.length; i++) if (inR(RX[i].r, x, wy)) { RX[i].fn(wx, wy); return true; }
+    for (var i = 0; i < RX.length; i++) if (inR(RX[i].r, x, wy)) {
+      if (RX[i].fall && T.oops(RX[i].fall === "any" ? null : RX[i].fall, wx, wy)) return true;
+      RX[i].fn(wx, wy); return true;
+    }
     return false;
   };
   // sillas y planta (los objetos de primer plano)
   function fgTap(a, wx) {
     var o = a.o;
+    if (!a.tipTo && N.chance(N.Q.has("oops") ? 1 : 0.08) && cooled("oops", N.Q.has("oops") ? 0 : 35)) {   // se vuelca
+      var cx = N.near(o.x + o.w / 2, wx);
+      a.tipTo = (N.chance(0.5) ? 1 : -1) * (a.kind === "plant" ? 1.25 : 1.45); N.music.sfx("thud");
+      if (a.kind === "plant") for (var k = 0; k < 18; k++) FX().add({ type: "confetti", x: cx + Math.sign(a.tipTo) * o.w * 0.35, y: o.y + o.h - 60, vx: N.rnd(-150, 150) + Math.sign(a.tipTo) * 120, vy: -N.rnd(80, 260), g: 1400, s: N.rnd(5, 10), rot: 0, vr: N.rnd(-6, 6), ph: 0, life: 1, c: N.pick(["#6b4a2e", "#7d5a3a", "#5a3d24"]), top: true });
+      setTimeout(function () { say(cx, o.y + 40, a.kind === "plant" ? N.pick(["¡La planta!", "Tierra por todos lados…", "Se cayó el árbol de Navidad improvisado"]) : N.pick(["¡Pum!", "Silla caída, misión fallida", "¿Quién la dejó así?"]), 2.6); }, 300);
+      N.wait(5.5).then(function () { a.tipTo = 0; N.music.sfx("pop"); });
+      return;
+    }
     if (a.kind === "chair") {
       a.spin = 1.6; a.rollV = N.rnd(-160, 160); N.music.sfx("boing");
       say(N.near(o.x + o.w / 2, wx), o.y - 20, N.pick(["¡Wiiii!", "¡Más rápido!", "Silla con ruedas = diversión", "Me mareé…"]), 2.2);

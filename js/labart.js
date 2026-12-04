@@ -387,6 +387,7 @@
           if (this.spin > 0) this.spin = Math.max(0, this.spin - dt);
           this.roll += this.rollV * dt; this.rollV *= Math.pow(0.25, dt); this.roll *= Math.pow(0.6, dt);
           if (this.shake > 0) this.shake = Math.max(0, this.shake - dt);
+          this.tip = N.smooth(this.tip || 0, this.tipTo || 0, this.tipTo ? 7 : 3, dt);
         },
         draw: function (g) {
           var o = this.o;
@@ -395,6 +396,7 @@
           g.save(); g.translate(cx, by);
           if (this.spin > 0) { var ph = (1.6 - this.spin) * 9; g.scale(Math.cos(ph) * 0.9 + (Math.cos(ph) >= 0 ? 0.1 : -0.1), 1); }
           if (this.shake > 0) g.rotate(Math.sin(this.shake * 30) * 0.05 * this.shake);
+          if (this.tip) { g.translate(Math.sign(this.tip) * o.w * 0.3, 0); g.rotate(this.tip); g.translate(-Math.sign(this.tip) * o.w * 0.3, 0); }
           g.drawImage(o.c, -o.w / 2, -o.h, o.w, o.h);
           g.restore();
         },

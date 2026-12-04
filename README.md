@@ -49,6 +49,8 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
   borrador de tesis. **Repisas**: nombres de reactivos. **Percha**: delantales con historia (y una bacteria en un
   bolsillo). **Cubículos**, **reloj** (gira loco y dice la hora), **TV** (Navidad en el mundo: otro dato curioso; si estaba en otro canal, cambia a ese), **pósters**, **pizarra**, **monitor**.
 - **Personas** saludan y dicen algo, **bacterias** y **personajes** saltan y hablan, **peluches** se presentan.
+- **Muy de vez en cuando** algo se cae y se quiebra al tocarlo (un frasco, un tubo, un matraz o una pipeta: charquito,
+  vidrios y alguien que llega a limpiar), o se vuelca la planta o una silla (después la enderezan).
 - El **suelo** no hace nada. 7 toques rápidos → un easter egg al azar.
 
 ## Música
@@ -66,7 +68,7 @@ En la TV (Tizen) se dibuja a ~30 cuadros por segundo (`?alto=720` dibuja a menor
 
 `?debug` (coordenadas, cps, errores) · `?ev=peluchesCantan` (lanza un evento; ver `EVENTS` en `js/director.js`) ·
 `?x=6000` (posición de la cámara) · `?giro=18` (velocidad de giro, 0 = quieta) · `?noche=1` · `?turbo=5` · `?lento` (modo TV en un PC) · `?bajo` (fondo liviano) ·
-`?vol=0.3` · `?musica=off` · `?galeria` (todos los personajes juntos) · `?sim=10` (adelanta 10 s).
+`?vol=0.3` · `?musica=off` · `?galeria` (todos los personajes juntos) · `?cruce` (dos personas que se cruzan) · `?oops` (los accidentes siempre) · `?sim=10` (adelanta 10 s).
 
 ## Archivos
 

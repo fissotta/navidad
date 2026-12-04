@@ -293,5 +293,9 @@
     else if (kind === "sparkle") { [88, 91, 95].forEach(function (m, i) { INST.celesta(m - 12, t + i * 0.07, 0.2, 0.5); }); }
     else if (kind === "bells") { for (var i = 0; i < 6; i++) INST.bells(0, t + i * 0.12, 0.1, 0.8); }
     else if (kind === "boing") INST.celesta(67, t, 0.2, 0.6);
+    else if (kind === "crash") {   // vidrio que se quiebra: golpe de ruido + tintineo
+      for (var c = 0; c < 4; c++) INST.bells(0, t + c * 0.03, 0.1, 1.6);
+      [96, 99, 103, 98, 101].forEach(function (mm, i) { INST.celesta(mm - 12, t + 0.04 + i * 0.05 + Math.random() * 0.03, 0.1, 0.35); });
+    } else if (kind === "thud") INST.bass(36, t, 0.25, 0.9);
   };
 })();
