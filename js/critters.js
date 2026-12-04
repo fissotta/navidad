@@ -163,8 +163,8 @@
     // reno (de lado)
     CH.reno = { h: 1, quad: true, legY: -0.42, legs: [-0.28, -0.18, 0.2, 0.3],
       leg: pt([-0.04, -0.03, 0.05, 0.45], function (g) { C.rrShape(g, -0.03, -0.02, 0.06, 0.4, 0.03, "#7a4e2e", { prints: 0 }); C.rrShape(g, -0.035, 0.37, 0.075, 0.06, 0.02, "#2a1e18", { prints: 0 }); }),
-      body: pt([-0.5, -1.05, 0.62, -0.35], function (g) {
-        C.ellShape(g, -0.48, -0.62, 0.05, 0.04, "#f2ece2", { prints: 0 });
+      body: pt([-0.62, -1.08, 0.65, -0.32], function (g) {
+        C.ellShape(g, -0.47, -0.64, 0.07, 0.05, "#f2ece2", { prints: 0 }); C.ellShape(g, -0.5, -0.66, 0.05, 0.035, "#8a5a36", { prints: 0 });
         C.ellShape(g, -0.02, -0.56, 0.42, 0.17, "#8a5a36", { hi: 0.3 });
         C.ellShape(g, 0.0, -0.5, 0.25, 0.08, "#c9a27a", { prints: 0, hi: 0.2 });
         C.rrShape(g, 0.3, -0.82, 0.1, 0.3, 0.05, "#8a5a36", { prints: 0 });
