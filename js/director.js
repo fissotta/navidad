@@ -545,7 +545,6 @@
   function tapPerson(p) {
     var d = p.d;
     if (N.extras && !p.sit && N.chance(0.22) && N.extras.snowFight(p)) return;   // guerra de bolas de nieve
-    if (d.id === "sofi" && N.chance(0.35)) { p.do("seal", 2); p.say("¡ORK ORK ORK!", 2); [0, 0.3, 0.6].forEach(function (s) { setTimeout(function () { N.music.sfx("thud"); }, s * 1000); }); return; }
     if (p.act !== "sleep") p.do(N.chance(0.6) ? "wave" : "cheer", 1.8);
     else { p.act = "idle"; p.do("jump", 0.8); }
     var lines = d.role === "pi" ? PI_LINES : d.role === "bio" ? BIO_LINES : LAB_LINES;

@@ -20,11 +20,11 @@
       lines: ["Este ritmo en los pies no se me quita, mi vida.", "¿Dónde está mi Celia cubana cuando la necesito?", "¡Azúcar! Hasta el medio de cultivo tiene sabor.", "Un poquito de son montuno pa' los microbios.", "Ay, qué calor, esto sí parece La Habana.", "Asere, ¿qué bolá aquí?", "¡Que Changó nos proteja del autoclave!", "Yemayá cuida las aguas… aunque estas sean ácidas.", "Oshún, dame placas sin contaminar.", "Obatalá, dame paciencia pa' el filtro de 0,22 µm.", "En Cuba diríamos que este lab tiene aché, mi vida.", "Navidad con salsa: ¿quién baila conmigo?"] },
     { id: "dilanaz", name: "Dilanaz", role: "lab", skin: "#e2b090", hair: "#2a1b14", hs: "curlyShort", tall: 0.85, earrings: "hoop", top: "#b9a9c6", necklace: true, pants: "#3c3a44",
       lines: ["Algún día tendré mi propio taller: «Dilanaz Motors».", "¿Ciencia? Nah. Pistones, empaquetaduras y aceite de motor.", "Un çay me vendría perfecto ahora.", "Esta centrífuga suena rara. Le falta una afinación.", "Torque, caballos de fuerza, cilindros… qué relajante.", "Cambiaría el filtro de 0,22 µm por un filtro de aceite.", "Esta camioneta merece un turbo. Y yo también.", "Olvídate de secuenciar, yo quiero armar un V8.", "El tráfico de Estambul me entrenó para todo.", "Algún día voy a restaurar un 4x4 clásico.", "¡İyi bayramlar! Felices fiestas en turco."] },
-    { id: "estefania", name: "Estefanía", role: "lab", whisper: true, skin: "#c99474", hair: "#151110", hs: "longSide", top: "#1d1d1f", jacket: "#d99a2b", pants: "#26262c",
+    { id: "estefania", name: "Estefanía", role: "lab", skin: "#c99474", hair: "#151110", hs: "longSide", top: "#1d1d1f", jacket: "#d99a2b", pants: "#26262c",
       lines: ["Shhh… el autoclave está escuchando.", "Si camino muy suave, nadie me va a notar.", "Nadie me escuchó llegar. Como siempre.", "Mientras más silencio, más se escucha.", "Hoy me siento un poco transparente.", "A veces veo a través de mis propias manos.", "Agua tranquila, mente tranquila.", "Me podría quedar aquí toda la tarde.", "(susurrando) Feliz Navidad…"] },
     { id: "gabriel", name: "Gabriel", role: "lab", skin: "#e8bb98", hair: "#7a5436", hs: "wavyMid", top: "#232325", pants: "#44506a",
       lines: ["¿Esta escalera? Un calentamiento.", "Crampones, piolet, polainas… estoy listo.", "Viene una ventisca. Mi clima favorito.", "Esta pendiente tiene solo 40°. Fácil.", "Dejé una cuerda de repuesto en cada cajón. Por si acaso.", "La cumbre siempre está más cerca de lo que parece. Casi.", "Frontal, guantes, termo. Listo.", "Para Navidad pedí un piolet nuevo.", "Subo el Copahue y vuelvo para la once."] },
-    { id: "gustavo", name: "Gustavo", role: "lab", speed: 1.25, skin: "#cc9676", hair: "#1f1814", hs: "short", beard: "stubble", headphones: "#e4ddd0", top: "#ba7080", pants: "#343a48",
+    { id: "gustavo", name: "Gustavo", role: "lab", skin: "#cc9676", hair: "#1f1814", hs: "short", beard: "stubble", headphones: "#e4ddd0", top: "#ba7080", pants: "#343a48",
       lines: ["¿Quieres ir al gimnasio conmigo? Tengo un pase gratis.", "¡Vamos, es rápido, queda cerca!", "Solo a caminar en la trotadora, con inclinación, nada más.", "¡Pase gratis! No tienes excusa.", "Treinta minutos con inclinación 12 y listo.", "Mañana toca pierna, ¿te sumas?", "Cada bidón es una serie de repeticiones.", "Batido de proteína después de este experimento.", "¿Veinte litros? Eso es calentamiento.", "Sentadilla pa' pipetear, de pie pa' celebrar.", "Pan de pascua = carga de carbohidratos."] },
     { id: "hector", name: "Héctor", role: "lab", skin: "#ba8264", hair: "#141010", hs: "buzz", top: "#3e4146", pants: "#2d3240",
       lines: ["Las puntas amarillas están en el segundo cajón, a la izquierda.", "El parafilm está detrás del pHmetro. Siempre ha estado ahí.", "¿El medio 9K? Refri de abajo, tercera repisa.", "La caja de guantes M está sobre el refri, al fondo.", "De Caviahue a Copahue son unos 20 km por la ruta. Yo te llevo.", "El Río Agrio nace en el volcán y baja hasta el Lago Caviahue.", "El Salto del Agrio queda pasado Caviahue, camino a Loncopué.", "Para Chanchocó se sube por la huella de la izquierda, no la de la derecha.", "Las Máquinas y Las Maquinitas: ahí están las fumarolas buenas.", "La laguna del cráter está arriba; a pie son unas horas desde las termas.", "Loncopué, Trolope, Caviahue, Copahue… me los sé todos de memoria.", "¿Perdiste algo en el lab? Pregúntame a mí.", "El sitio de muestreo está 300 m más allá del puente. Confíen.", "Sin GPS, sin mapa. Con eso basta."] },
@@ -487,14 +487,6 @@
       else { this.x += dx / dist * sp; this.y += dy / dist * sp; this.walking = true; this.face = dx >= 0 ? 1 : -1; this.phase += dt * 6.2 * (p.speed || 1); }
       if (!this.sit) { this.hw = N.depthH(this.y) * (this.d.tall || 1); }
     }
-    // manias (del juego copahue): Gustavo corre, Estefania se transparenta, Raquel bota papers, Alejandro se vuelve pollo
-    var id = this.d.id;
-    if (this.sprintT > 0) this.sprintT -= dt; if (this.ghostT > 0) this.ghostT -= dt; if (this.chickenT > 0) this.chickenT -= dt;
-    if (this.walking && !this.sit) {
-      if (id === "gustavo" && !(this.sprintT > 0) && Math.random() < dt / 9) this.sprintT = N.rnd(0.7, 1.3);
-      if (id === "estefania" && !(this.ghostT > 0) && Math.random() < dt / 12) this.ghostT = N.rnd(3, 6);
-    }
-    if (id === "alejandro" && !this.sit && !(this.chickenT > 0) && this.alpha > 0.9 && Math.random() < dt / 60) { this.chickenT = 2.2; if (N.extras) N.extras.poof(this, "¡Kikirikí!"); }
     // giro: de tres cuartos al caminar, de frente al detenerse
     this.turn = N.smooth(this.turn || 0, this.walking && this.pauseT <= 0 && this.act !== "wave" ? 1 : 0, 7, dt);
     this.oy = N.smooth(this.oy || 0, this.dodge || 0, 3, dt);
@@ -512,8 +504,7 @@
       var s = Math.sin(this.phase);
       legA = s * 0.38; L = -s * 0.36; R = s * 0.36; bob = -Math.abs(Math.cos(this.phase)) * 0.012; tilt = s * 0.03;
       if (this.prop && this.propBoth) { L = -0.55; R = -0.55; }
-      if (this.ballet && !this.prop) { L = 2.6 + s * 0.12; R = 2.6 - s * 0.12; bob = -Math.abs(s) * 0.03; }
-      if (this.sprintT > 0) { L = -s * 0.9; R = s * 0.9; }
+
       else if (this.prop) R = -0.45 + s * 0.05;
     } else {
       var br = Math.sin(t * 1.7) * 0.004;   // respira
@@ -550,9 +541,8 @@
     var t = this.turn || 0, side = t > 0.5, f = Math.max(0.3, Math.abs(Math.cos(Math.PI * t)));   // giro: se angosta a la mitad y cambia de vista
     var Y = this.y + (this.oy || 0);
     g.save();
-    g.globalAlpha *= this.alpha * (this.ghostT > 0 ? 0.45 + 0.1 * Math.sin(N.time * 3) : 1);
+    g.globalAlpha *= this.alpha;
     if (!this.sit) C.floorShadow(g, this.x, Y, H * 0.42, 0.9);
-    if (this.chickenT > 0 && N.CHARS && N.CHARS.pollo) { C.draw(g, N.CHARS.pollo.body, this.x, Y - Math.abs(Math.sin(N.time * 9)) * H * 0.02, 0, H * 0.42, this.face < 0); g.restore(); return; }
     if (this.desk) { g.beginPath(); g.rect(this.x - H, this.y - H * 1.5, H * 2, this.desk.clip - (this.y - H * 1.5)); g.clip(); }
     g.translate(this.x, Y - this.jump * H);
     if (this.face < 0) g.scale(-1, 1);
@@ -687,7 +677,7 @@
   /* --- acciones para los guiones de eventos (devuelven promesas) --- */
   Person.prototype.walkTo = function (x, y, speed) {
     var self = this;
-    if (this.d.id === "sofi") this.ballet = N.chance(0.4);
+
     if (this.path) this.path.res();
     return new Promise(function (res) { self.path = { x: x, y: y == null ? self.y : y, speed: speed || 1, res: res }; });
   };

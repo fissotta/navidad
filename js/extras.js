@@ -1838,6 +1838,8 @@
     buildPeople();
     buildAnimals(Math.round(900 * s0 * 1.1));
     addEvents();
+    // los efectos especiales de los personajes del juego copahue quedaron desactivados (solo quedan sus frases)
+    ["recitalAbraham", "kpopCamila", "dosCelias", "ninosPrisci", "coroYasna"].forEach(function (k) { delete D.EVENTS[k]; });
     loadColonies();
     loadPhotos();
     var kk = Math.min(1, s0);

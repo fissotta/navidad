@@ -73,9 +73,7 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
 - **Fuegos artificiales** por la ventana la noche del 24 y del 31 (prueba: `?fuegos&noche=1`).
 - **Escritorio de Issotta**: sus adornos (figuras, minifigura, pulpo, reloj de arena, dragoncito, rocas). Al tocar, la cámara se
   acerca y cada uno hace algo; ya de cerca, tocar cada uno repite su acción.
-- **Personajes** (del juego copahue): recital de piano de Abraham de frac (Para Elisa / Himno de la alegría), K-pop de Camila
-  con cuatro idols, las dos Celias hablando en cubano, Prisci con sus diez niños, el coro de animales de Yasna, Alejandro que se
-  vuelve pollo, Sofi que hace ballet y "¡ORK ORK!", Gustavo que sale corriendo, Estefanía que se transparenta y susurra.
+- Los integrantes tienen sus **frases propias** (del juego copahue); sin efectos especiales.
 - Prueba de fechas: `?dia=15` (como si fuera 15 de diciembre).
 
 ## Música
