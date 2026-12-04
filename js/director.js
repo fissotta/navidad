@@ -224,7 +224,7 @@
     release(l); if (p) await exit(p);
   });
   ev("siesta", "s", async function () {
-    var dk = freeDesk(), def = free(function (d) { return d.role === "bio"; }); if (!dk || !def) return;
+    var def = free(function (d) { return d.role === "bio"; }); if (!def) return; var dk = freeDesk(def); if (!dk) return;
     var p = sitAt(def, dk); p.do("type", 8); await N.wait(8);
     p.act = "sleep"; await N.wait(N.rnd(10, 16));
     p.act = "idle"; p.do("jump", 0.8);
@@ -374,7 +374,13 @@
   }
 
   /* ---------- escritorios de bioinformatica ---------- */
-  function freeDesk() { var f = L.desksList.filter(function (d) { return !D.deskBusy[d.id]; }); return f.length ? N.pick(f) : null; }
+  /* el escritorio D3 (el de las figuritas) es solo de Issotta */
+  function freeDesk(def) {
+    var f = L.desksList.filter(function (d) { return !D.deskBusy[d.id] && (!d.owner || !def || d.owner === def.id) && !(def && def.id !== d.owner && d.owner); });
+    if (def && def.id === "issotta") { var own = f.filter(function (d) { return d.owner === "issotta"; }); if (own.length) return own[0]; }
+    f = f.filter(function (d) { return !d.owner || (def && d.owner === def.id); });
+    return f.length ? N.pick(f) : null;
+  }
   function sitAt(def, d) {
     D.deskBusy[d.id] = true;
     var x = ahead(d.x), p = N.spawnPerson(def, x, d.hip + 0.4 * d.hw, { hw: d.hw, desk: d, fadeIn: true, acc: N.chance(0.3) ? N.pick(N.ACC_LIST) : null });
@@ -382,8 +388,9 @@
     return p;
   }
   async function deskSession() {
-    var d = freeDesk(), def = free(function (q) { return q.role === "bio"; }) || (N.chance(0.3) ? free() : null);
-    if (!d || !def) return;
+    var def = free(function (q) { return q.role === "bio"; }) || (N.chance(0.3) ? free() : null);
+    if (!def) return;
+    var d = freeDesk(def); if (!d) return;
     var p = sitAt(def, d), dur = N.rnd(90, 240), t0 = N.time;
     while (N.time - t0 < dur) {
       p.do("type", N.rnd(8, 18)); await N.wait(N.rnd(8, 18));
@@ -488,7 +495,7 @@
   D.tick = function () {
     if (D.paused) return;
     var t = N.time;
-    if (t > nextDesk) { nextDesk = t + N.rnd(25, 60); if (L.desksList.filter(function (d) { return D.deskBusy[d.id]; }).length < 3) deskSession(); }
+    if (t > nextDesk) { nextDesk = t + N.rnd(25, 60); deskSession(); }
     if (D.exclusive) return;
     var busyPeople = N.PEOPLE.filter(function (d) { return d.busy; }).length;
     if (t > nextC && D.active < 3 && busyPeople < 8) { nextC = t + N.rnd(7, 14); var id = pick("c"); if (id) D.run(id); }

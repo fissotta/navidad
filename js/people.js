@@ -7,7 +7,7 @@
 
   N.PEOPLE = [
     { id: "raquel", name: "Raquel", role: "pi", skin: "#e2b391", hair: "#3a2519", hs: "longWavy", top: "#5b2d62", pants: "#2c2e39", earrings: "drop",
-      lines: ["¿Se me cayó otra tesis?", "Che, ¿en qué carpeta estaba el borrador?", "El revisor 2 otra vez, che. Siempre el revisor 2.", "Necesito una mochila más grande, che.", "Che, ¿imprimo otra copia? Por las dudas.", "Veinte papers en la mochila… diecinueve… dieciocho…", "Debería corchetear los papers a la chaqueta.", "Che, ¿alguien tiene un mate?", "Che, qué lindo quedó el lab, che.", "Che, la Vitara está llena de tesis, che."] },
+      lines: ["Che, ¿en qué carpeta estaba el borrador?", "El revisor 2 otra vez, che. Siempre el revisor 2.", "Che, ¿alguien tiene un mate?", "Che, qué lindo quedó el lab, che.", "Che, la Vitara está llena de tesis, che."] },
     { id: "abraham", name: "Abraham", role: "bio", skin: "#c79673", hair: "#231914", hs: "swept", beard: "full", glasses: "round", top: "#8a9bb0", stripes: "#6c7c92", pants: "#2f3441",
       lines: ["¿Ya es hora del desayuno? Siempre es hora del desayuno.", "Tostadas, huevos, café… y después los metagenomas.", "Nadie analiza bien con el estómago vacío.", "¿Revueltos o fritos? ¿Por qué no los dos?", "Traje tres sánguches. Para la mañana.", "Un metagenoma es como un buffet de desayuno: un poco de todo.", "Si huelo pan tostado, me detengo. Sin discusión.", "El segundo desayuno es una necesidad científica.", "Primero el café, después el mapeo de lecturas.", "¿Hay pan de pascua para el desayuno?", "Esta tarde: recital de piano. Canon de Pachelbel.", "¿Para Elisa o Gymnopédie? Decidan ustedes.", "Me pongo el frac y les toco un villancico.", "Chivito al palo… no, Abraham, concéntrate."] },
     { id: "issotta", name: "Issotta", role: "bio", skin: "#e9bd9e", hair: "#5b4030", hs: "short", beard: "short", top: "#55585c", zip: true, pants: "#3b4a63",
@@ -493,7 +493,6 @@
     if (this.walking && !this.sit) {
       if (id === "gustavo" && !(this.sprintT > 0) && Math.random() < dt / 9) this.sprintT = N.rnd(0.7, 1.3);
       if (id === "estefania" && !(this.ghostT > 0) && Math.random() < dt / 12) this.ghostT = N.rnd(3, 6);
-      if (id === "raquel") { this.paperT = (this.paperT || N.rnd(1, 2)) - dt; if (this.paperT <= 0) { this.paperT = N.rnd(1.3, 2.6); if (N.extras) N.extras.dropPaper(this.x, this.y); if (N.chance(0.12)) this.say(N.pick(["¿Se me cayó otra tesis?", "Che, ¿y ese paper?", "Ya los recojo… después, che"]), 2.4); } }
     }
     if (id === "alejandro" && !this.sit && !(this.chickenT > 0) && this.alpha > 0.9 && Math.random() < dt / 60) { this.chickenT = 2.2; if (N.extras) N.extras.poof(this, "¡Kikirikí!"); }
     // giro: de tres cuartos al caminar, de frente al detenerse

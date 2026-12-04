@@ -1594,6 +1594,12 @@
   X.tap = function (wx, wy) {
     var xb = N.wrapX(wx),
       S = L.spots;
+    if (photoView) { photoView = null; return true; }
+    if (inR(MURAL, xb, wy)) {
+      if (!photos.length) { say(wx, wy - 40, "Todavía no hay fotos: toca la cámara del mesón de reactivos", 3); return true; }
+      var idx = Math.max(0, Math.min(photos.length - 1, Math.floor((wy - MURAL[1] - 42) / 96) * 2 + (xb - MURAL[0] > 110 ? 1 : 0)));
+      photoView = { p: photos[idx], t0: N.time }; N.music.sfx("pop"); return true;
+    }
     if (
       cookie &&
       Math.abs(xb - cookie.x) < 45 &&
@@ -1666,7 +1672,7 @@
       return true;
     }
     if (Math.abs(xb - CAM.x) < 40 && wy > CAM.y - 90 && wy < CAM.y + 5) {
-      selfie();
+      groupPhoto();
       return true;
     }
     if (Math.abs(xb - PETRI.x) < PETRI.rx + 10 && Math.abs(wy - PETRI.y) < 40) {
@@ -1767,24 +1773,51 @@
     N.music.sfx("sparkle");
     if (n === 24) FX().confetti(wx, wy, 40, 150);
   }
-  function selfie() {
-    if (!cooled("selfie", 12)) return;
-    var cx = N.near(CAM.x);
-    say(cx, CAM.y - 110, "3…", 0.9);
-    setTimeout(function () {
-      say(cx, CAM.y - 110, "2…", 0.9);
-    }, 1000);
-    setTimeout(function () {
-      say(cx, CAM.y - 110, "1… ¡whisky!", 0.9);
-      N.actors.forEach(function (a) {
-        if (a.d && !a.dead && !a.path) a.do("wave", 1.5);
-      });
-    }, 2000);
-    setTimeout(function () {
-      N.music.sfx("pop");
-      polaroid = 3.5;
-      freeze = 1.4;
-    }, 3000);
+  /* ---------- 6. foto grupal: todo el lab + Viejito Pascuero + gruñon, poses chistosas, al mural ---------- */
+  var MURAL = [9360, 520, 220, 430], photos = [], photoView = null;
+  function loadPhotos() { var arr = store("fotos") || []; photos = arr.map(function (p) { var im = new Image(); im.src = p.src; return { im: im, src: p.src, f: p.f }; }); }
+  function savePhotos() { store("fotos", photos.map(function (p) { return { src: p.src, f: p.f }; })); }
+  async function groupPhoto() {
+    if (!cooled("foto", 40) || N.director.exclusive) return;
+    N.director.exclusive = true;
+    var cam = N.cam, v = cam.view(), cx = v.x0 + v.w / 2;
+    cam.hold = true;
+    say(N.near(CAM.x), CAM.y - 120, "¡Foto grupal! Todos a sus puestos", 2.6);
+    // los que estan sentados se levantan
+    N.actors.forEach(function (a) { if (a.d && a.sit && !a.dead) a.leave(); });
+    await N.wait(1.2);
+    var defs = N.shuffle(N.freePeople()), people = [], back = Math.ceil(defs.length / 2);
+    defs.forEach(function (d, i) {
+      var row = i < back ? 0 : 1, n = row ? defs.length - back : back, k = row ? i - back : i;
+      var y = row ? 1790 : 1660, x = cx + (k - (n - 1) / 2) * (row ? 300 : 330) + (row ? 150 : 0);
+      var p = N.spawnPerson(d, N.chance(0.5) ? v.x0 - 300 : v.x1 + 300, y, { acc: N.pick(N.ACC_LIST), scarf: N.chance(0.3) });
+      p.walkTo(x, y, 1.6).then(function () { p.face = x < cx ? 1 : -1; });
+      people.push(p);
+    });
+    var santa = N.spawnChar("pascuero", v.x0 - 300, 1800, { h: N.depthH(1800) * 0.85 }), grinch = N.spawnChar("grunon", v.x1 + 300, 1800, { h: N.depthH(1800) * 0.7 });
+    santa.walkTo(cx - (back * 330) / 2 - 450, 1800, 1.6); grinch.walkTo(cx + (back * 330) / 2 + 450, 1800, 1.6);
+    await N.until(function () { return people.every(function (p) { return !p.path; }) && !santa.path && !grinch.path; }, 10);
+    people.forEach(function (p) { p.face = 1; });
+    say(cx, 1000, "3…", 0.9); await N.wait(1);
+    say(cx, 1000, "2…", 0.9); await N.wait(1);
+    say(cx, 1000, "1… ¡Feliz Navidaaad!", 1.2);
+    var POSES = ["cheer", "jump", "wave", "dance", "point", "shrug", "seal", "stretch"];
+    people.forEach(function (p) { p.do(N.pick(POSES), 4); p.mouth = 1; p.talk = 1.2; if (N.chance(0.35)) p.hold(N.pick(["mug", "gift", "candy", "star", "cookie", "flask"])); });
+    santa.jumpT = 1.2; grinch.jumpT = 1.2; santa.say("¡Jo, jo, jo!", 2); grinch.say("…bueno, una foto.", 2);
+    await N.wait(0.6);
+    // toma la foto (sin el flash) y la guarda en el mural
+    try {
+      var src = document.getElementById("c"), th = C.canvas(480, 270), tg = th.getContext("2d"); tg.drawImage(src, 0, 0, 480, 270);
+      var url = th.toDataURL("image/jpeg", 0.72), im = new Image(); im.src = url;
+      var d = new Date(), f = d.getDate() + "/" + (d.getMonth() + 1) + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
+      photos.unshift({ im: im, src: url, f: f }); if (photos.length > 8) photos.length = 8; savePhotos();
+    } catch (e) {}
+    N.music.sfx("pop"); polaroid = 3.5; freeze = 1.4;
+    await N.wait(3.5);
+    people.forEach(function (p) { p.walkTo(N.chance(0.5) ? v.x0 - 300 : v.x1 + 300, p.y, 1.2).then(function () { p.leave(); }); });
+    santa.walkTo(v.x0 - 300, 1800, 1.2).then(function () { santa.leave(); }); grinch.walkTo(v.x1 + 300, 1800, 1.2).then(function () { grinch.leave(); });
+    say(N.near(MURAL[0] + 110), MURAL[1] - 20, "¡La foto quedó en el mural!", 2.6);
+    cam.hold = false; N.director.exclusive = false;
   }
 
   /* ---------- inicio ---------- */
@@ -1796,7 +1829,57 @@
     buildAnimals(Math.round(900 * s0 * 1.1));
     addEvents();
     loadColonies();
+    loadPhotos();
     var kk = Math.min(1, s0);
+    // mural de fotos (corcho con polaroids)
+    N.add({ scene: "lab", static: true, pk: "mural", z: 5, bx0: MURAL[0] - 10, bx1: MURAL[0] + MURAL[2] + 10, draw: function (g) {
+      var r = MURAL; g.save();
+      g.fillStyle = "rgba(60,40,30,0.1)"; g.fillRect(r[0] + 6, r[1] + 8, r[2], r[3]);
+      g.fillStyle = "#c79a64"; g.fillRect(r[0], r[1], r[2], r[3]); g.strokeStyle = "#8a6038"; g.lineWidth = 8; g.strokeRect(r[0], r[1], r[2], r[3]);
+      g.fillStyle = "rgba(90,60,30,0.25)"; for (var i = 0; i < 40; i++) g.fillRect(r[0] + (i * 53) % r[2], r[1] + (i * 37) % r[3], 3, 3);
+      g.fillStyle = "#fff8e0"; g.font = "bold 22px 'Trebuchet MS', sans-serif"; g.textAlign = "center"; g.fillText("Fotos del lab", r[0] + r[2] / 2, r[1] + 28);
+      if (!photos.length) { g.fillStyle = "rgba(255,255,255,0.75)"; g.font = "16px sans-serif"; g.fillText("(toca la cámara", r[0] + r[2] / 2, r[1] + 200); g.fillText("del mesón)", r[0] + r[2] / 2, r[1] + 220); }
+      photos.forEach(function (p, i) {
+        var col = i % 2, row = Math.floor(i / 2), px = r[0] + 12 + col * 102, py = r[1] + 42 + row * 96, w = 94, h = 82;
+        g.save(); g.translate(px + w / 2, py + h / 2); g.rotate(((i * 7) % 5 - 2) * 0.04);
+        g.fillStyle = "#fbfaf6"; g.fillRect(-w / 2, -h / 2, w, h);
+        if (p.im.complete) g.drawImage(p.im, -w / 2 + 5, -h / 2 + 5, w - 10, (w - 10) * 9 / 16);
+        g.fillStyle = "#c8262e"; g.beginPath(); g.arc(0, -h / 2 + 3, 4, 0, 7); g.fill();
+        g.fillStyle = "#5a4a40"; g.font = "11px sans-serif"; g.fillText(p.f, 0, h / 2 - 6);
+        g.restore();
+      });
+      g.restore();
+    } });
+    // marcador fijo arriba a la izquierda: cuenta regresiva y galletas encontradas hoy
+    N.add({ scene: "lab", layer: "screen", draw: function (g) {
+      var F = N.UI, cd = X.countdown(), l1 = /^[0-9]+$/.test(cd[0]) ? "Faltan " + cd[0] + " " + cd[1] : cd[0] + " " + cd[1];
+      var n = cookieCount(false), l2 = "Galletas encontradas hoy: " + n;
+      var x0 = 16 * F, y0 = (N.DEBUG ? 48 : 14) * F, fs = Math.round(22 * F);
+      g.save(); g.font = "bold " + fs + "px 'Trebuchet MS', sans-serif";
+      var w = Math.max(g.measureText(l1).width, g.measureText(l2).width) + 60 * F, h = 78 * F;
+      g.globalAlpha = 0.88; g.fillStyle = "#1d3b2a"; g.beginPath(); C.rrect(x0, y0, w, h, 14 * F)(g); g.fill();
+      g.globalAlpha = 1; g.strokeStyle = "rgba(242,201,76,0.8)"; g.lineWidth = 2 * F; g.stroke();
+      // arbolito y galletita dibujados (la TV no tiene emojis nuevos)
+      g.fillStyle = "#4fa65a"; g.beginPath(); g.moveTo(x0 + 16 * F, y0 + 34 * F); g.lineTo(x0 + 26 * F, y0 + 12 * F); g.lineTo(x0 + 36 * F, y0 + 34 * F); g.fill();
+      g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(x0 + 26 * F, y0 + 12 * F, 3 * F, 0, 7); g.fill();
+      g.fillStyle = "#b8743a"; g.beginPath(); g.arc(x0 + 26 * F, y0 + 56 * F, 9 * F, 0, 7); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x0 + 23 * F, y0 + 54 * F, 1.6 * F, 0, 7); g.arc(x0 + 29 * F, y0 + 54 * F, 1.6 * F, 0, 7); g.fill();
+      g.fillStyle = "#fff8e0"; g.textBaseline = "middle"; g.textAlign = "left";
+      g.fillText(l1, x0 + 46 * F, y0 + 24 * F); g.fillStyle = "#f2c94c"; g.fillText(l2, x0 + 46 * F, y0 + 56 * F);
+      g.restore();
+    } });
+    // foto en grande al tocar el mural
+    N.add({ scene: "lab", layer: "screen", draw: function (g) {
+      if (!photoView) return;
+      var k = N.time - photoView.t0; if (k > 8) { photoView = null; return; }
+      var a = Math.min(1, k / 0.3, (8 - k) / 0.4), F = N.UI, w = N.CW * 0.62, h = w * 9 / 16, x0 = (N.CW - w) / 2, y0 = (N.CH - h) / 2 - 30 * F;
+      g.save(); g.globalAlpha = a; g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(0, 0, N.CW, N.CH);
+      g.fillStyle = "#fbfaf6"; g.fillRect(x0 - 24 * F, y0 - 24 * F, w + 48 * F, h + 110 * F);
+      if (photoView.p.im.complete) g.drawImage(photoView.p.im, x0, y0, w, h);
+      g.fillStyle = "#3a2a22"; g.font = "italic 700 " + Math.round(36 * F) + "px 'Trebuchet MS', sans-serif"; g.textAlign = "center";
+      g.fillText("Lab — Navidad 2026 · " + photoView.p.f, N.CW / 2, y0 + h + 62 * F);
+      g.restore();
+    } });
     // arbol de Navidad
     N.add({
       scene: "lab",

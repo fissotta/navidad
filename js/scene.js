@@ -21,7 +21,7 @@
     desksList: [
       { id: "D1", x: 6545, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33" },
       { id: "D2", x: 6895, hip: 1360, hw: 560, clip: 1225, chair: "#3a2f4a" },
-      { id: "D3", x: 7560, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33" }
+      { id: "D3", x: 7560, hip: 1360, hw: 560, clip: 1225, chair: "#2b2d33", owner: "issotta" }   // el de las figuritas
     ],
     spots: {
       tv: [370, 750, 500, 300],

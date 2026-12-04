@@ -62,7 +62,11 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
 - **TV**: además de "Navidad en el mundo", muestra la **cuenta regresiva** a Navidad (y luego a Año Nuevo) y, al tocar el
   **microscopio** del mesón, la vista al microscopio con bacterias del paper nadando.
 - **Placa Petri** (mesón de reactivos): cada toque siembra una colonia que crece en 10 minutos; se limpia cada día.
-- **Cámara** (mesón de reactivos): selfie del lab con cuenta 3-2-1, flash y marco "Lab — Navidad 2026".
+- **Cámara** (mesón de reactivos): foto grupal: llega todo el lab (también los que estaban sentados), el Viejito Pascuero y el
+  gruñón verde, con gorros y cachos; cuenta 3-2-1, poses chistosas, flash y la foto queda en el **mural de fotos** (pared junto al
+  póster grande; se guardan las últimas 8 en la pantalla). Tocar el mural muestra la foto en grande.
+- **Marcador fijo** arriba a la izquierda: días que faltan para Navidad y galletas encontradas hoy.
+- El escritorio de las figuritas (D3) es solo de Issotta.
 - **Matraces**: tocar dos distintos seguidos los mezcla (espuma, humo de colores, bacteria nueva o confeti).
 - **Galleta escondida**: cada 3–5 min aparece una galleta en algún rincón; encontrarla suma al contador del día.
 - **Guerra de bolas de nieve** al tocar a alguien (a veces) o como evento; a veces le llega a otro.
@@ -71,8 +75,7 @@ los **peluches** de la repisa que cobran vida y cantan, y easter eggs navideños
   acerca y cada uno hace algo; ya de cerca, tocar cada uno repite su acción.
 - **Personajes** (del juego copahue): recital de piano de Abraham de frac (Para Elisa / Himno de la alegría), K-pop de Camila
   con cuatro idols, las dos Celias hablando en cubano, Prisci con sus diez niños, el coro de animales de Yasna, Alejandro que se
-  vuelve pollo, Sofi que hace ballet y "¡ORK ORK!", Gustavo que sale corriendo, Estefanía que se transparenta y susurra,
-  Raquel que va botando papers.
+  vuelve pollo, Sofi que hace ballet y "¡ORK ORK!", Gustavo que sale corriendo, Estefanía que se transparenta y susurra.
 - Prueba de fechas: `?dia=15` (como si fuera 15 de diciembre).
 
 ## Música
